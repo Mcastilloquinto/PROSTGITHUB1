@@ -1,0 +1,2384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prostv2/rules.schema.json",
+  "title": "PROSTv2 country rule spec",
+  "description": "Legal rules of a country's pension system, built from the blocks in docs/block_library.md. Rates are fractions; ages and periods are years; money is monthly.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec_version",
+    "country",
+    "currency",
+    "sources",
+    "schemes"
+  ],
+  "properties": {
+    "spec_version": {
+      "const": "1.0"
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO3 code"
+    },
+    "name": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "sources": {
+      "type": "object",
+      "description": "id -> citation",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "citation"
+        ],
+        "properties": {
+          "citation": {
+            "type": "string",
+            "minLength": 3
+          },
+          "url": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reference_amounts": {
+      "type": "object",
+      "description": "Units other than the currency in which thresholds are written (minimum wage, UMA...)",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "period",
+          "values",
+          "source"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "period": {
+            "enum": [
+              "daily",
+              "monthly",
+              "annual"
+            ]
+          },
+          "days_per_month": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Conversion of daily amounts to monthly (default 30.4)"
+          },
+          "values": {
+            "$ref": "#/$defs/tv_number"
+          },
+          "after_last_step": {
+            "$ref": "#/$defs/growth_rule"
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "schemes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scheme"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "custom": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/custom_rule"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "string",
+      "minLength": 2,
+      "description": "An id from `sources`, or text starting with TODO"
+    },
+    "number": {
+      "description": "A number, or a fraction written as text, e.g. \"1/35\"",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?\\s*/\\s*[0-9]+(\\.[0-9]+)?$"
+        }
+      ]
+    },
+    "duration": {
+      "description": "Years (a number), or {years|months|weeks: n}",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "years": {
+              "type": "number",
+              "minimum": 0
+            },
+            "months": {
+              "type": "number",
+              "minimum": 0
+            },
+            "weeks": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "properties": {
+        "amount": {
+          "$ref": "#/$defs/number"
+        },
+        "unit": {
+          "type": "string",
+          "description": "The spec currency or the id of a reference amount"
+        }
+      }
+    },
+    "step_keys": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "from"
+          ]
+        },
+        {
+          "required": [
+            "cohort_from"
+          ]
+        }
+      ],
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2300,
+          "description": "First calendar year the value applies"
+        },
+        "cohort_from": {
+          "type": "integer",
+          "minimum": 1850,
+          "maximum": 2300,
+          "description": "First birth year the value applies to"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "tv_number": {
+      "description": "One value, or steps by calendar year and/or birth cohort",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/number"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/step_keys"
+              }
+            ],
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "from": true,
+              "cohort_from": true,
+              "source": true,
+              "note": true
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "tv_integer": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/step_keys"
+              }
+            ],
+            "properties": {
+              "value": {
+                "type": "integer"
+              },
+              "from": true,
+              "cohort_from": true,
+              "source": true,
+              "note": true
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "tv_boolean": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/step_keys"
+              }
+            ],
+            "properties": {
+              "value": {
+                "type": "boolean"
+              },
+              "from": true,
+              "cohort_from": true,
+              "source": true,
+              "note": true
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "tv_duration": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/duration"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/step_keys"
+              }
+            ],
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/duration"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "from": true,
+              "cohort_from": true,
+              "source": true,
+              "note": true
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "tv_money": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/money"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/step_keys"
+              }
+            ],
+            "properties": {
+              "value": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/money"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "from": true,
+              "cohort_from": true,
+              "source": true,
+              "note": true
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "by_sex_number": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/tv_number"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "male",
+            "female"
+          ],
+          "properties": {
+            "male": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "female": {
+              "$ref": "#/$defs/tv_number"
+            }
+          }
+        }
+      ]
+    },
+    "weights": {
+      "type": "object",
+      "description": "Annual rate = prices x CPI + real_wages x real wage growth + anchor x anchor series",
+      "additionalProperties": false,
+      "required": [
+        "prices",
+        "real_wages"
+      ],
+      "properties": {
+        "prices": {
+          "$ref": "#/$defs/tv_number"
+        },
+        "real_wages": {
+          "$ref": "#/$defs/tv_number"
+        },
+        "anchor": {
+          "$ref": "#/$defs/tv_number"
+        }
+      }
+    },
+    "growth_rule": {
+      "oneOf": [
+        {
+          "enum": [
+            "fixed",
+            "prices",
+            "wages",
+            "minimum_pension_index"
+          ]
+        },
+        {
+          "$ref": "#/$defs/growth_coefficients"
+        }
+      ],
+      "description": "How a value moves after its last dated step"
+    },
+    "growth_coefficients": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coefficients"],
+      "description": "Growth = (inflation x c1 + real wage growth x c2 + anchor x c3) / 100 with the macro assumptions in percent, the form of the minimum-pension index (option A of Marola, folded in 23 Nov 2026)",
+      "properties": {
+        "coefficients": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inflation": { "type": "number" },
+            "real_wage": { "type": "number" },
+            "anchor": { "type": "number" }
+          }
+        },
+        "source": { "type": "string" }
+      }
+    },
+    "applies": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "from": {
+          "type": "integer"
+        },
+        "until": {
+          "type": "integer"
+        },
+        "cohort_from": {
+          "type": "integer"
+        },
+        "cohort_until": {
+          "type": "integer"
+        }
+      }
+    },
+    "wage_tiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "bands"
+        ],
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "bands": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "up_to"
+              ],
+              "properties": {
+                "up_to": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/money"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rate": {
+                  "$ref": "#/$defs/number"
+                },
+                "amount": {
+                  "$ref": "#/$defs/money"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "payer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rate": {
+          "$ref": "#/$defs/tv_number"
+        },
+        "tiers": {
+          "$ref": "#/$defs/wage_tiers"
+        },
+        "flat_subsidy": {
+          "$ref": "#/$defs/wage_tiers"
+        }
+      }
+    },
+    "supplement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "steps_per_year"
+      ],
+      "properties": {
+        "from": {
+          "type": "number"
+        },
+        "to": {
+          "type": "number"
+        },
+        "steps_per_year": {
+          "type": "number",
+          "minimum": 0
+        },
+        "add_amount": {
+          "$ref": "#/$defs/money"
+        },
+        "add_share": {
+          "$ref": "#/$defs/number"
+        },
+        "relative_to_min_service": {
+          "type": "boolean",
+          "description": "by_service only: from and to are years above the minimum service of the scheme in each year, so the steps start where the right to a pension starts and move with it (Marola, 6 Dec 2026; default false: from and to are years of service)"
+        }
+      }
+    },
+    "scheme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "earnings_related_db",
+            "points",
+            "ndc",
+            "funded_dc",
+            "basic",
+            "social_assistance"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "applies": {
+          "$ref": "#/$defs/applies"
+        },
+        "membership": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "first_contribution_from": {
+              "type": "integer"
+            },
+            "first_contribution_before": {
+              "type": "integer"
+            },
+            "birth_from": {
+              "type": "integer"
+            },
+            "birth_before": {
+              "type": "integer"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "payment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "periods_per_year"
+          ],
+          "properties": {
+            "periods_per_year": {
+              "$ref": "#/$defs/tv_integer"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "contribution_base": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "floor": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "ceiling": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "after_last_step": {
+              "$ref": "#/$defs/growth_rule"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "ceiling_after_last_step": {
+              "oneOf": [
+                { "enum": ["fixed", "prices", "wages", "minimum_pension_index", "same_amount_as_floor"] },
+                { "$ref": "#/$defs/growth_coefficients" }
+              ],
+              "description": "Growth of the ceiling after its last dated value, when it differs from after_last_step. same_amount_as_floor: each year the ceiling rises by the amount by which the floor rises."
+            },
+            "above": {
+              "oneOf": [
+                { "const": "first_tier_ceiling" },
+                { "$ref": "#/$defs/tv_money" }
+              ],
+              "description": "Funded scheme only: the wage level where the contribution base starts. The base is the part of the wage between this level and the ceiling. first_tier_ceiling (with links second_tier, split by_wage_band): the ceiling of the first pillar of each year, so the two bases meet exactly. Or an amount, in the same unit as the ceiling. No floor with it (Marola, 6 Dec 2026)"
+            }
+          }
+        },
+        "contributions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "employee": {
+              "$ref": "#/$defs/payer"
+            },
+            "employer": {
+              "$ref": "#/$defs/payer"
+            },
+            "government": {
+              "$ref": "#/$defs/payer"
+            },
+            "self_employed": {
+              "$ref": "#/$defs/payer"
+            },
+            "tiers_after_last_step": {
+              "oneOf": [
+                { "enum": ["fixed", "prices", "wages"] },
+                { "$ref": "#/$defs/growth_coefficients" }
+              ]
+            },
+            "stop_after_service": {
+              "$ref": "#/$defs/tv_duration"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "normal_age",
+            "min_service",
+            "source"
+          ],
+          "properties": {
+            "normal_age": {
+              "$ref": "#/$defs/by_sex_number"
+            },
+            "early_age": {
+              "$ref": "#/$defs/by_sex_number"
+            },
+            "min_service": {
+              "$ref": "#/$defs/tv_duration"
+            },
+            "early_with_service": {
+              "$ref": "#/$defs/tv_duration"
+            },
+            "mandatory_age": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "min_residence": {
+              "$ref": "#/$defs/tv_duration"
+            },
+            "min_annuity_multiple_of_minimum": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "min_annuity_reference_age": {
+              "type": ["number", "null"],
+              "description": "DC: the minimum pension of the early-retirement balance test is the one at this age (Mexico LSS art. 158: 60); null = the person's own age (correction 3 of Marola, folded in 23 Nov 2026)"
+            },
+            "insured_condition": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "insured_within"
+              ],
+              "description": "DB schemes: conservation of rights for the old-age pension [Marola, 7 Dec 2026]. A member keeps the right to the pension while insured: contributing in the year, or stopped no longer ago than share_of_service of the service and at least min_months. Absent = no condition (the pension needs only the age and the service).",
+              "properties": {
+                "insured_within": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "share_of_service",
+                    "min_months"
+                  ],
+                  "properties": {
+                    "share_of_service": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "min_months": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "kept_if_met_while_insured": {
+                  "type": "boolean",
+                  "description": "true: once the age and the service of the pension are met while insured (also at the last contribution), the right is kept for good. Default false."
+                },
+                "restored_after_return": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "description": "A member who returns after a long absence: the earlier service counts again only after this much new service. One or two steps, in increasing order of absence.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "inactive_over",
+                      "new_service"
+                    ],
+                    "properties": {
+                      "inactive_over": {
+                        "$ref": "#/$defs/duration"
+                      },
+                      "new_service": {
+                        "$ref": "#/$defs/duration"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "normal_age",
+                  "source"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "normal_age": {
+                    "$ref": "#/$defs/tv_number"
+                  },
+                  "early_before_normal_only_with_service": {
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  }
+                }
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "early_routes": {
+              "description": "Early retirement as a list of routes; a member may retire early when any route is met, and the lowest reduction of the routes met applies. Replaces early_age and early_with_service (still accepted, not together with early_routes).",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "from_age",
+                  "min_service",
+                  "source"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "from_age": {
+                    "description": "{age: ...}, {years_before_normal: n}, or null for any age",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "age"
+                        ],
+                        "properties": {
+                          "age": {
+                            "$ref": "#/$defs/by_sex_number"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "years_before_normal"
+                        ],
+                        "properties": {
+                          "years_before_normal": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "min_service": {
+                    "description": "Service the route asks for (may differ by sex and year); null = the scheme's minimum service only",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/tv_duration"
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "male",
+                              "female"
+                            ],
+                            "properties": {
+                              "male": {
+                                "$ref": "#/$defs/tv_duration"
+                              },
+                              "female": {
+                                "$ref": "#/$defs/tv_duration"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "reduction": {
+                    "description": "Reduction for each year (or month) before the normal age; 'none'; absent = adjustments.early.reduction_per_year",
+                    "oneOf": [
+                      {
+                        "const": "none"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "per_year"
+                        ],
+                        "properties": {
+                          "per_year": {
+                            "$ref": "#/$defs/tv_number"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "per_month"
+                        ],
+                        "properties": {
+                          "per_month": {
+                            "$ref": "#/$defs/tv_number"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "applies_to": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "sex": {
+                        "enum": [
+                          "all",
+                          "male",
+                          "female"
+                        ]
+                      },
+                      "group": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "groups": {
+              "description": "Groups of members that a route can be reserved for (variable elig_group of the affiliate data)",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "source"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reference_wage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "source"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "final_average",
+                "moving_average",
+                "best_of_career",
+                "best_of_last",
+                "lifetime_average"
+              ]
+            },
+            "years": {
+              "$ref": "#/$defs/tv_integer"
+            },
+            "window": {
+              "$ref": "#/$defs/tv_integer"
+            },
+            "max_years_kept": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "valorization": {
+              "$ref": "#/$defs/weights"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "method": {
+                    "const": "best_of_last"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "window"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "method": {
+                    "const": "lifetime_average"
+                  }
+                }
+              },
+              "else": {
+                "required": [
+                  "years"
+                ]
+              }
+            }
+          ]
+        },
+        "accrual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "source"
+          ],
+          "properties": {
+            "form": {
+              "enum": [
+                "base_plus_increment",
+                "linear"
+              ]
+            },
+            "schedule": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "bands"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "bands": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "up_to",
+                        "base_rate",
+                        "increment_per_year"
+                      ],
+                      "properties": {
+                        "up_to": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/$defs/money"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "base_rate": {
+                          "$ref": "#/$defs/number"
+                        },
+                        "increment_per_year": {
+                          "$ref": "#/$defs/number"
+                        },
+                        "max_rate": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/$defs/number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "bands_after_last_step": {
+              "oneOf": [
+                { "enum": ["fixed", "prices", "wages"] },
+                { "$ref": "#/$defs/growth_coefficients" }
+              ]
+            },
+            "service_period_reform": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from_year",
+                "rate"
+              ],
+              "properties": {
+                "from_year": {
+                  "type": "integer"
+                },
+                "rate": {
+                  "$ref": "#/$defs/number"
+                }
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "rate_per_year": {
+              "description": "form linear: share of the reference wage earned per year of service",
+              "$ref": "#/$defs/number"
+            },
+            "max_rate": {
+              "description": "form linear: ceiling on the rate (null = none)",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "flat_component": {
+              "description": "An amount added to the earnings-related part: amount x min(service / full_after, cap) when pro_rata, else the amount. Early and late adjustments apply to it.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amount",
+                "source"
+              ],
+              "properties": {
+                "amount": {
+                  "$ref": "#/$defs/tv_money"
+                },
+                "after_last_step": {
+                  "$ref": "#/$defs/growth_rule"
+                },
+                "pro_rata": {
+                  "type": "boolean"
+                },
+                "full_after": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/tv_duration"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "male",
+                        "female"
+                      ],
+                      "properties": {
+                        "male": {
+                          "$ref": "#/$defs/tv_duration"
+                        },
+                        "female": {
+                          "$ref": "#/$defs/tv_duration"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "cap": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source": {
+                  "$ref": "#/$defs/source"
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "form": {
+                    "const": "linear"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "rate_per_year"
+                ]
+              },
+              "else": {
+                "required": [
+                  "schedule"
+                ]
+              }
+            }
+          ]
+        },
+        "points": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "points_per_year",
+            "point_value",
+            "source"
+          ],
+          "properties": {
+            "points_per_year": {
+              "enum": [
+                "earnings_over_reference",
+                "contributions_over_cost"
+              ]
+            },
+            "reference": {
+              "type": "string"
+            },
+            "point_cost": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "point_value": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "point_value_after_last_step": {
+              "$ref": "#/$defs/growth_rule"
+            },
+            "max_points_per_year": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "ndc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "credited_rate",
+            "notional_return",
+            "annuity_divisor",
+            "source"
+          ],
+          "properties": {
+            "credited_rate": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "notional_return": {
+              "enum": [
+                "wage_growth",
+                "wage_bill_growth",
+                "gdp_growth",
+                "fixed"
+              ]
+            },
+            "fixed_return": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "annuity_divisor": {
+              "enum": [
+                "life_expectancy",
+                "table"
+              ]
+            },
+            "front_loaded_rate": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "funded_dc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payout",
+            "source"
+          ],
+          "properties": {
+            "payout": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "annuity",
+                    "programmed_withdrawal",
+                    "lump_sum"
+                  ]
+                },
+                "indexed": {
+                  "$ref": "#/$defs/tv_boolean"
+                },
+                "term": {
+                  "enum": [
+                    "life_expectancy"
+                  ]
+                },
+                "below_minimum": {
+                  "enum": ["top_up", "lump_sum"],
+                  "description": "When the pension the account buys is below the minimum pension (x below_minimum_multiple): top_up = raised to the minimum (default, as before); lump_sum = the account is paid in one sum and there is no pension from it (Marola, 6 Dec 2026)"
+                },
+                "below_minimum_multiple": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiple of the minimum pension used as the threshold of below_minimum: lump_sum (default 1)"
+                }
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "basic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "basis",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "basis": {
+              "enum": [
+                "universal",
+                "residence",
+                "contributions"
+              ]
+            },
+            "full_after": {
+              "$ref": "#/$defs/duration"
+            },
+            "pro_rata": {
+              "type": "boolean"
+            },
+            "after_last_step": {
+              "$ref": "#/$defs/growth_rule"
+            },
+            "paid_to": {
+              "oneOf": [
+                { "enum": ["everyone", "no_pension"] },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["pension_below"],
+                  "properties": { "pension_below": { "$ref": "#/$defs/tv_money" } }
+                }
+              ],
+              "description": "Switch of the non-contributory pension (Marola, 6 Dec 2026). everyone = universal, pensioners included; no_pension = only people who receive no contributory pension (anyone with a pension of any amount gets nothing); pension_below = paid in full to people whose pension is below the amount, nothing at or above it. Default everyone"
+            },
+            "coverage": {
+              "enum": ["population", "members"],
+              "description": "population = the people of the age in the population file, so people who never contributed are counted (default); members = only the people in the base file (not in the engine yet)"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "minimum_pension": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "after_last_step": {
+              "$ref": "#/$defs/growth_rule"
+            },
+            "by_age": {
+              "$ref": "#/$defs/supplement"
+            },
+            "by_service": {
+              "$ref": "#/$defs/supplement"
+            },
+            "by_wage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reference",
+                "from_multiple",
+                "to_multiple",
+                "steps_per_multiple"
+              ],
+              "properties": {
+                "reference": {
+                  "$ref": "#/$defs/money"
+                },
+                "from_multiple": {
+                  "type": "number"
+                },
+                "to_multiple": {
+                  "type": "number"
+                },
+                "steps_per_multiple": {
+                  "type": "number"
+                },
+                "add_amount": {
+                  "$ref": "#/$defs/money"
+                },
+                "add_share": {
+                  "$ref": "#/$defs/number"
+                }
+              }
+            },
+            "supplements_after_last_step": {
+              "$ref": "#/$defs/growth_rule"
+            },
+            "top_up_paid_by": {
+              "enum": [
+                "government",
+                "scheme"
+              ]
+            },
+            "paid_when": {
+              "enum": ["every_year", "account_exhausted"],
+              "description": "Funded schemes: every_year = the government pays the difference to the minimum from the first payment; account_exhausted = the pension is paid in full from the account while the balance lasts, then by the government (Mexico LSS 97 art. 170-172; option G of Marola, folded in 23 Nov 2026). Default every_year"
+            },
+            "stock_paid_by_government": {
+              "type": "boolean",
+              "description": "Funded schemes: the old-age pensions of the base-year file are paid by the government (guaranteed pensions whose accounts ran out; option G2 of Marola). Default false"
+            },
+            "condition": {
+              "enum": [
+                "eligible"
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "applied": {
+              "enum": [
+                "last",
+                "before_early_reduction"
+              ],
+              "description": "last (default): the minimum is the floor of the pension after every adjustment. before_early_reduction: the minimum is the floor of the unreduced pension; the early-retirement reduction is then taken from the result."
+            }
+          }
+        },
+        "maximum_pension": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "source"
+          ],
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "age_scale": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "threshold",
+                "rate"
+              ],
+              "properties": {
+                "threshold": {
+                  "type": "number"
+                },
+                "rate": {
+                  "$ref": "#/$defs/number"
+                }
+              }
+            },
+            "service_scale": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "threshold",
+                "rate"
+              ],
+              "properties": {
+                "threshold": {
+                  "type": "number"
+                },
+                "rate": {
+                  "$ref": "#/$defs/number"
+                }
+              }
+            },
+            "after_last_step": {
+              "$ref": "#/$defs/growth_rule"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "means_test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tested_income",
+            "withdrawal_rate",
+            "source"
+          ],
+          "properties": {
+            "tested_income": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "free_amount": {
+              "$ref": "#/$defs/tv_money"
+            },
+            "withdrawal_rate": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "unit": {
+              "enum": [
+                "individual",
+                "couple"
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "adjustments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "early": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "method"
+              ],
+              "properties": {
+                "method": {
+                  "enum": [
+                    "linear",
+                    "actuarial"
+                  ]
+                },
+                "reduction_per_year": {
+                  "$ref": "#/$defs/tv_number"
+                }
+              }
+            },
+            "late": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "method"
+              ],
+              "properties": {
+                "method": {
+                  "enum": [
+                    "none",
+                    "linear",
+                    "actuarial"
+                  ]
+                },
+                "increment_per_year": {
+                  "$ref": "#/$defs/tv_number"
+                },
+                "max_years": {
+                  "type": "number"
+                }
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "life_expectancy_link": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "pass_through",
+            "reference_age",
+            "base_year",
+            "source"
+          ],
+          "properties": {
+            "target": {
+              "enum": [
+                "normal_age",
+                "benefit",
+                "min_service"
+              ]
+            },
+            "pass_through": {
+              "$ref": "#/$defs/number"
+            },
+            "reference_age": {
+              "type": "number"
+            },
+            "base_year": {
+              "type": "integer"
+            },
+            "review_every_years": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "number"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "indexation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "in_payment",
+            "source"
+          ],
+          "properties": {
+            "in_payment": {
+              "$ref": "#/$defs/weights"
+            },
+            "first_indexation": {
+              "enum": [
+                "year_after_award",
+                "year_of_award"
+              ]
+            },
+            "minimum_pension_index": {
+              "$ref": "#/$defs/weights"
+            },
+            "top_up_follows_pension": {
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            },
+            "decided_rates": {
+              "description": "Increases of pensions in payment already decided, by year; they replace the formula in those years",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "year",
+                  "rate"
+                ],
+                "properties": {
+                  "year": {
+                    "type": "integer"
+                  },
+                  "rate": {
+                    "$ref": "#/$defs/number"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/source"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "account_at_award": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["paid_to_member_share", "rest_to", "source"],
+          "description": "[Marola, 8 Dec 2026] DB schemes whose members also hold an individual account (a transition generation): what happens to the account when the member is awarded the DB old-age pension. paid_to_member_share of the balance is paid to the member as a lump sum and the rest goes to rest_to (government: a resource of the government, added to the balance of Financing.csv). Absent: the engine does nothing with the account (as before). Not applied to members who take the DC pension through the option right (their account buys it) or who leave without a pension (they get the account as a lump sum)",
+          "properties": {
+            "paid_to_member_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "rest_to": { "enum": ["government"] },
+            "source": { "$ref": "#/$defs/source" }
+          }
+        },
+        "lump_sum": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "source"
+          ],
+          "properties": {
+            "enabled": {
+              "$ref": "#/$defs/tv_boolean"
+            },
+            "basis": {
+              "enum": [
+                "employee_contributions",
+                "account_balance"
+              ]
+            },
+            "interest_rate": {
+              "$ref": "#/$defs/tv_number"
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          }
+        },
+        "survivors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "source"
+          ],
+          "description": "Pensions for the family of a member or pensioner of THIS scheme who dies. Beneficiaries are a list of classes, each with its own share of the deceased's pension.",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "on_death_of": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "pensioner",
+                  "active_member"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "active_member_condition": {
+              "description": "Service the deceased active member needed: the scheme's old-age minimum, none, or an own duration",
+              "oneOf": [
+                {
+                  "enum": [
+                    "scheme_min_service",
+                    "none"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "min_service"
+                  ],
+                  "properties": {
+                    "min_service": {
+                      "$ref": "#/$defs/duration"
+                    },
+                    "insured_within": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "share_of_service",
+                        "min_months"
+                      ],
+                      "description": "Conservation of rights: the deceased contributed this year, or stopped no longer ago than this share of the service, and at least min_months",
+                      "properties": {
+                        "share_of_service": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "min_months": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "restored_after_return": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "description": "A person who returns after a long absence: prior service counts again only after this much new service. One or two steps, in increasing order of absence.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "inactive_over",
+                          "new_service"
+                        ],
+                        "properties": {
+                          "inactive_over": {
+                            "$ref": "#/$defs/duration"
+                          },
+                          "new_service": {
+                            "$ref": "#/$defs/duration"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "base": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "What the shares apply to",
+              "properties": {
+                "for_pensioner": {
+                  "enum": [
+                    "pension_in_payment"
+                  ]
+                },
+                "for_active_member": {
+                  "oneOf": [
+                    { "enum": [ "accrued_pension" ] },
+                    {
+                      "type": "object", "additionalProperties": false, "required": ["share_of_reference_wage"],
+                      "description": "The pension the deceased would have had on disability: a share of an average of the last contribution weeks, revalued (Mexico, LSS 1997 art. 141). Survivors stage 2; not yet in the engine.",
+                      "properties": {
+                        "share_of_reference_wage": {
+                          "type": "object", "additionalProperties": false, "required": ["rate", "weeks", "revaluation"],
+                          "properties": {
+                            "rate": { "$ref": "#/$defs/tv_number" },
+                            "weeks": { "type": "integer", "minimum": 1, "description": "the last weeks with contributions that are averaged" },
+                            "revaluation": { "enum": [ "prices", "wages", "none" ] }
+                          }
+                        },
+                        "minimum": { "enum": [ "scheme_minimum_pension", "none" ], "description": "floor on the base before the shares" }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "family_share": {
+              "$ref": "#/$defs/tv_number",
+              "description": "Flat rule: a spouse with children receives this total share (instead of spouse share + a share per child)"
+            },
+            "family_cap": {
+              "$ref": "#/$defs/tv_number",
+              "description": "Ceiling on the sum of a family's shares; above it every share is reduced in proportion"
+            },
+            "excess_of_account": {
+              "enum": [ "raise_pensions", "lump_sum" ],
+              "default": "raise_pensions",
+              "description": "Funded schemes: when the deceased's account is larger than the capital sum of the survivor pensions, the excess either buys higher pensions (default) or is paid to the family as a lump sum (Mexico, LSS 1997 art. 120: the family chooses; H14)"
+            },
+            "pensioner_cover": {
+              "enum": [ "bought_with_annuity" ],
+              "description": "Funded schemes (survivors stage 3): at retirement the account buys the annuity together with survivor insurance (Mexico, LSS 1997 art. 159 IV), so the annuity is smaller and an insurer pays the survivors of a pensioner who dies. Without this key the deaths of DC pensioners leave no survivor pension"
+            },
+            "financing": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Funded schemes (survivors stage 2d): who pays the survivor pensions of a death in service",
+              "properties": {
+                "method": { "enum": [ "capital_sum_net_of_account" ], "description": "The insurance pays an insurer the value of the survivor pensions (capital sum) less the deceased's account (Mexico, LSS 1997 art. 159)" },
+                "premium_rate": { "$ref": "#/$defs/tv_number", "description": "Premium of the insurance, as a share of the contributory wage (Mexico: Invalidity and Life Insurance, 2.5%, arts. 147-148)" },
+                "heirs_get_account_when_no_pension": { "type": "boolean", "description": "When no survivor pension is due, the heirs receive the account balance (Mexico, LSS 1997 art. 302)" },
+                "source": { "type": "string" }
+              }
+            },
+            "classes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "class"
+                ],
+                "properties": {
+                  "class": {
+                    "enum": [
+                      "spouse",
+                      "child",
+                      "parent"
+                    ]
+                  },
+                  "share": {
+                    "$ref": "#/$defs/tv_number",
+                    "description": "Share of the deceased's pension for one beneficiary of the class"
+                  },
+                  "share_if_no_parent": {
+                    "$ref": "#/$defs/tv_number",
+                    "description": "child: share when no parent survives (orphan of both)"
+                  },
+                  "life_pension_from_age": {
+                    "$ref": "#/$defs/tv_number",
+                    "description": "spouse: younger spouses get a temporary pension"
+                  },
+                  "temporary_years": {
+                    "$ref": "#/$defs/tv_number"
+                  },
+                  "end_age": {
+                    "$ref": "#/$defs/tv_number",
+                    "description": "child: the pension ends at this age"
+                  },
+                  "student_end_age": {
+                    "$ref": "#/$defs/tv_number"
+                  },
+                  "only_if_no": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "spouse",
+                        "child"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "parent: paid only when no beneficiary of these classes exists"
+                  }
+                }
+              }
+            },
+            "death_grant": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "months"
+              ],
+              "properties": {
+                "months": {
+                  "$ref": "#/$defs/tv_number"
+                }
+              }
+            },
+            "starts": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "after_pensioner_death": {
+                  "enum": [
+                    "year_after_death",
+                    "year_of_death"
+                  ]
+                },
+                "after_active_member_death": {
+                  "enum": [
+                    "year_after_death",
+                    "year_of_death"
+                  ]
+                }
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "on_death_of",
+              "classes"
+            ]
+          }
+        },
+        "disability": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Disability pensions (docs/disability_proposal.md; stage D1 of 19 Nov 2026: DB schemes only). A disability pension is kept for life: no switch at the normal age, no recovery (user decision of 19 Nov 2026).",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "condition": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Who is covered when disability occurs",
+              "properties": {
+                "min_service": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Insurance period needed: a fixed duration, or a share of the years since an age (Albania: 3/4 of the years from age 20 to the age at onset)",
+                  "properties": {
+                    "fixed": { "$ref": "#/$defs/duration" },
+                    "share_of_years_since_age": {
+                      "type": "object", "additionalProperties": false, "required": ["share", "age"],
+                      "properties": { "share": { "$ref": "#/$defs/number" }, "age": { "type": "number" } }
+                    }
+                  }
+                },
+                "below_age": {
+                  "type": "object", "additionalProperties": false, "required": ["age", "min_service"],
+                  "description": "Younger persons qualify with this service instead",
+                  "properties": { "age": { "type": "number" }, "min_service": { "$ref": "#/$defs/duration" } }
+                },
+                "recent_contributions": {
+                  "type": "object", "additionalProperties": false, "required": ["min_service", "within_years"],
+                  "description": "Contributions needed shortly before the onset (Albania: 12 months in the last 5 years). The engine tests it with the length of the current period without contributions",
+                  "properties": { "min_service": { "$ref": "#/$defs/duration" }, "within_years": { "type": "number" } }
+                },
+                "recent_waived_with_service": {
+                  "description": "Service (dated, or by sex) with which the recent-contribution test does not apply (Albania: the full insurance period of the old-age pension)",
+                  "oneOf": [
+                    { "$ref": "#/$defs/tv_duration" },
+                    {
+                      "type": "object", "additionalProperties": false, "required": ["male", "female"],
+                      "properties": { "male": { "$ref": "#/$defs/tv_duration" }, "female": { "$ref": "#/$defs/tv_duration" } }
+                    }
+                  ]
+                }
+              }
+            },
+            "degrees": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "full": { "type": "object", "additionalProperties": false, "properties": { "share": { "$ref": "#/$defs/number" } } },
+                "partial": {
+                  "type": "object", "additionalProperties": false, "required": ["share"],
+                  "properties": { "share": { "$ref": "#/$defs/number" }, "requires_condition": { "type": "boolean", "description": "Partial pension only when the condition is met (default true)" } }
+                }
+              }
+            },
+            "when_condition_not_met": {
+              "type": "object", "additionalProperties": false, "required": ["method"],
+              "description": "Full disability without the insurance period: none, or the full pension x service / service needed (Albania Art. 37/1, with at least min_service)",
+              "properties": { "method": { "enum": ["none", "pro_rata_service"] }, "min_service": { "$ref": "#/$defs/duration" } }
+            },
+            "base": { "enum": ["accrued_pension"], "description": "The old-age formula on the service to date, without the early-retirement reduction" },
+            "minimum": {
+              "type": "object", "additionalProperties": false, "required": ["share", "of"],
+              "description": "Floor of the full disability pension, as a share of an amount of the year",
+              "properties": { "share": { "$ref": "#/$defs/number" }, "of": { "enum": ["contribution_floor"] }, "net_of_contributions": { "$ref": "#/$defs/number", "description": "The amount is net: the gross amount less this share of social contributions (Albania: 11.2%, AN23)" }, "note": { "type": "string" } }
+            },
+            "care_supplement": {
+              "type": "object", "additionalProperties": false, "required": ["share_of_last_wage"],
+              "properties": { "share_of_last_wage": { "$ref": "#/$defs/number" }, "net_of_contributions": { "$ref": "#/$defs/number", "description": "The wage is net: the gross wage less this share of social contributions (Albania: 11.2%, AN23)" }, "note": { "type": "string" } }
+            },
+            "child_supplement": {
+              "type": "object", "additionalProperties": false,
+              "description": "Supplement for dependent children. Written for the record; not simulated (the model holds no children of the disabled)",
+              "properties": { "share_per_child": { "$ref": "#/$defs/number" }, "max_share": { "$ref": "#/$defs/number" }, "end_age": { "type": "number" }, "student_end_age": { "type": "number" } }
+            },
+            "at_normal_age": { "enum": ["keep"], "description": "keep: the disability pension continues for life" },
+            "source": { "type": "string" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "earnings_related_db"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eligibility",
+              "reference_wage",
+              "accrual",
+              "indexation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "funded_dc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eligibility",
+              "contributions",
+              "funded_dc"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "points"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eligibility",
+              "points",
+              "indexation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ndc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eligibility",
+              "contributions",
+              "ndc",
+              "indexation"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "basic"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eligibility",
+              "basic"
+            ]
+          }
+        }
+      ]
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "source"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "option_right",
+            "offset",
+            "top_up",
+            "second_tier"
+          ]
+        },
+        "first": {
+          "type": "string",
+          "description": "second_tier: id of the first pillar (the earnings-related DB scheme). It decides ages, minimum service and retirement (Marola, 6 Dec 2026)"
+        },
+        "second": {
+          "type": "string",
+          "description": "second_tier: id of the second pillar (the funded scheme). Its pension is paid together with the first pillar's. Its members are those of its membership block (everybody when it has none)"
+        },
+        "split": {
+          "enum": ["by_wage_band", "by_rate"],
+          "description": "second_tier: by_wage_band = the second pillar contributes on the part of the wage above a level (contribution_base.above of the funded scheme); by_rate = both pillars contribute on the same wage"
+        },
+        "db_accrual_factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "second_tier, by_rate: share of the first pillar's accrual that service inside the second pillar earns. First-pillar pension = pension of the rules x [1 - (1 - factor) x service in the second pillar / service] (default 1)"
+        },
+        "contributions": {
+          "enum": ["carve_out", "add_on"],
+          "description": "second_tier: carve_out = the contributions to the accounts are taken out of the first pillar's revenue; add_on = they are extra"
+        },
+        "minimum_on": {
+          "enum": ["total", "first_tier"],
+          "description": "second_tier: the first pillar's minimum pension tops up the two pensions together (total) or the first pillar's pension alone (first_tier)"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "higher_of"
+          ]
+        },
+        "benefit": {
+          "type": "string"
+        },
+        "reduced_by": {
+          "type": "string"
+        },
+        "rate": {
+          "$ref": "#/$defs/number"
+        },
+        "target": {
+          "type": "string"
+        },
+        "to_amount": {
+          "$ref": "#/$defs/tv_money"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "option_right"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "from",
+              "to",
+              "rule"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "second_tier"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "first",
+              "second",
+              "split",
+              "contributions",
+              "minimum_on"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "offset"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "benefit",
+              "reduced_by",
+              "rate"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "top_up"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "target",
+              "to_amount"
+            ]
+          }
+        }
+      ]
+    },
+    "custom_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "custom",
+        "scheme",
+        "replaces",
+        "expression",
+        "note",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "custom": {
+          "const": true
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "replaces": {
+          "enum": [
+            "accrual.replacement_rate",
+            "minimum_pension.amount",
+            "maximum_pension.amount",
+            "adjustments.early_factor",
+            "adjustments.late_factor"
+          ]
+        },
+        "expression": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "applies": {
+          "$ref": "#/$defs/applies"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 10
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    }
+  }
+}

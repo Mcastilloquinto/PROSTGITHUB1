@@ -1,0 +1,2 @@
+INVALID  scenarios\MEX\v10_tests\MEX_v10_diag.yaml  (1 problem)
+  - data.affiliates: file not found in the input folder: synthetic_affiliates_1pct_sample_v6_annualized.dta

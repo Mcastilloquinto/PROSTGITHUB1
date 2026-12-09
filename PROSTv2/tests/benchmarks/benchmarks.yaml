@@ -1,0 +1,127 @@
+# Benchmark checks: model results against figures known from outside the model (administrative
+# data, budget documents, actuarial reports).
+#
+# Each check names an output table of a run, a column and a year, and gives
+#   target        the external figure. "TODO" = not supplied yet: the check then only reports the
+#                 model's value and does not fail.
+#   tolerance_pct how far the model may be from the target, in percent, before the check fails
+#   source        where the target comes from (document, table, date)
+# Tables: affiliate_totals, pensioner_totals, financing (the yearly output files of a run).
+# The checks run on the golden runs, so the targets must refer to the same population and units:
+#   Mozambique golden: 10% synthetic sample of civil servants, weights scale to the full scheme;
+#   money in MZN (yearly tables: a month; financing: a year).
+#   Mexico golden: 0.1% synthetic sample; money in MXN.
+#
+# To set a target: replace TODO by the number, give the source, choose a tolerance.
+
+MOZ_golden:
+  golden_folder: MOZ
+  checks:
+    - id: moz_contributors_2025
+      description: Contributors in 2025 (full-year equivalents)
+      table: affiliate_totals
+      column: num_contributors
+      year: 2025
+      target: TODO
+      tolerance_pct: 2
+      source: "TODO: number of active civil servants contributing, Ministry file or scheme statistics"
+    - id: moz_average_wage_2025
+      description: Average monthly covered wage in 2025
+      table: affiliate_totals
+      column: wage
+      year: 2025
+      target: TODO
+      tolerance_pct: 3
+      source: "TODO: payroll statistics"
+    - id: moz_new_retirees_2025
+      description: People retiring in 2025
+      table: affiliate_totals
+      column: retired
+      year: 2025
+      target: TODO
+      tolerance_pct: 25
+      source: "TODO: new old-age pensions awarded a year (history: 2,000 to 3,900 a year)"
+    - id: moz_oldage_pensions_2025
+      description: Old-age pensions in payment in 2025
+      table: financing
+      column: n_oldage
+      year: 2025
+      target: TODO
+      tolerance_pct: 3
+      source: "TODO: pension payroll"
+    - id: moz_survivor_pensions_2025
+      description: Survivor pensions in payment in 2025
+      table: financing
+      column: n_survivor
+      year: 2025
+      target: TODO
+      tolerance_pct: 5
+      source: "TODO: pension payroll"
+    - id: moz_spending_2025
+      description: Pension spending in 2025 (MZN a year)
+      table: financing
+      column: spending
+      year: 2025
+      target: TODO
+      tolerance_pct: 5
+      source: "TODO: budget execution report"
+    - id: moz_revenue_2025
+      description: Contribution revenue in 2025 (MZN a year)
+      table: financing
+      column: revenue
+      year: 2025
+      target: TODO
+      tolerance_pct: 5
+      source: "TODO: budget execution report"
+    - id: moz_spending_gdp_2025
+      description: Pension spending in 2025, percent of GDP
+      table: financing
+      column: spending_pct_gdp
+      year: 2025
+      target: TODO
+      tolerance_pct: 5
+      source: "TODO"
+
+MEX_golden01:
+  golden_folder: MEX
+  checks:
+    - id: mex_contributors_2025
+      description: Contributors in 2025 (full-year equivalents)
+      table: affiliate_totals
+      column: num_contributors
+      year: 2025
+      target: TODO
+      tolerance_pct: 3
+      source: "TODO: IMSS insured workers"
+    - id: mex_average_wage_2025
+      description: Average monthly covered wage in 2025
+      table: affiliate_totals
+      column: wage
+      year: 2025
+      target: TODO
+      tolerance_pct: 3
+      source: "TODO: IMSS average contribution wage"
+    - id: mex_oldage_pensions_2025
+      description: Old-age pensions in payment in 2025
+      table: pensioner_totals
+      column: retired
+      year: 2025
+      target: TODO
+      tolerance_pct: 5
+      source: "TODO: IMSS pension statistics"
+    - id: mex_average_pension_2025
+      description: Average monthly pension in 2025
+      table: pensioner_totals
+      column: avg_pension
+      year: 2025
+      target: TODO
+      tolerance_pct: 5
+      source: "TODO"
+    - id: mex_minimum_pension_subsidy_2025
+      description: Government top-up to the minimum pension in 2025 (MXN a month)
+      table: pensioner_totals
+      column: government_pension_subsidy
+      year: 2025
+      target: TODO
+      tolerance_pct: 10
+      source: "TODO"

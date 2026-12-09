@@ -1,0 +1,524 @@
+# Copy of rules/MEX/rules.yaml of 19 Nov 2026 with the Ley 97 (imss_dc) survivor block OFF: survivors stage 2e comparison only.
+# Mexico - IMSS old-age pensions.
+# Values are those of db_parameters_MEX.xlsx and dc_parameters_MEX.xlsx as frozen on 16 Nov 2026
+# (first written by tools/one_off/make_mex_spec_from_workbook.py; edit this file by hand from now on).
+# Conventions: rates are fractions; ages and service in years (or weeks); money per month unless the
+# reference amount is daily (SM, UMA and MEX are daily amounts).
+
+spec_version: '1.0'
+country: MEX
+name: Mexico - IMSS old-age pensions (Ley 73 DB and Ley 97 individual accounts)
+currency: MXN
+sources:
+  lss_1973: {citation: 'Ley del Seguro Social 1973 (Ley 73), as summarised in the legend of db_parameters_MEX.xlsx (IMSS / ISSA 2023). TODO: articles'}
+  lss_1997: {citation: 'Ley del Seguro Social 1997 (Ley 97). TODO: articles'}
+  reform_2020: {citation: '2020 reform of the Ley del Seguro Social (contribution rates, weeks of contribution, guaranteed pension). TODO: articles'}
+reference_amounts:
+  SM:
+    label: Minimum wage
+    period: daily
+    values:
+    - {from: 2023, value: 207.44}
+    - {from: 2024, value: 248.93}
+    - {from: 2025, value: 278.8}
+    - {from: 2026, value: 315.04}
+    - {from: 2027, value: 333.9424}
+    - {from: 2028, value: 353.978944}
+    - {from: 2029, value: 375.21768064}
+    - {from: 2030, value: 397.7307414784}
+    - {from: 2031, value: 421.5945859671041}
+    source: 'TODO: source of the series (values after the last observed year are projections)'
+  UMA:
+    label: Unidad de Medida y Actualización
+    period: daily
+    values:
+    - {from: 2023, value: 103.74}
+    - {from: 2024, value: 108.57}
+    - {from: 2025, value: 113.14}
+    - {from: 2026, value: 117.31}
+    - {from: 2027, value: 120.38}
+    - {from: 2028, value: 124.59}
+    - {from: 2029, value: 128.95}
+    - {from: 2030, value: 133.46}
+    - {from: 2031, value: 138.13}
+    source: 'TODO: source of the series (values after the last observed year are projections)'
+  MEX:
+    label: Mexican peso per day (unit of the daily amounts in the law)
+    period: daily
+    values:
+    - {from: 2023, value: 1}
+    - {from: 2024, value: 1}
+    - {from: 2025, value: 1}
+    - {from: 2026, value: 1}
+    - {from: 2027, value: 1}
+    - {from: 2028, value: 1}
+    - {from: 2029, value: 1}
+    - {from: 2030, value: 1}
+    - {from: 2031, value: 1}
+    source: 'TODO: source of the series (values after the last observed year are projections)'
+schemes:
+- id: imss_db
+  label: DB system
+  type: earnings_related_db
+  source: lss_1973
+  membership: {first_contribution_before: 1997}
+  contribution_base:
+    floor:
+    - from: 2024
+      value: {amount: 0, unit: UMA}
+    ceiling:
+    - from: 2024
+      value: {amount: 25, unit: UMA}
+    after_last_step: minimum_pension_index
+    source: lss_1973
+  contributions:
+    employee: {rate: 0.0}
+    employer: {rate: 0.0}
+    source: 'TODO: the DB contribution rates are zero in the workbook (contributions are modelled in the DC scheme)'
+  eligibility:
+    normal_age: 65
+    early_age: 60
+    min_service: {weeks: 500}
+    mandatory_age: 75
+    source: lss_1973
+  reference_wage:
+    method: moving_average
+    years: 5
+    valorization: {prices: 1, real_wages: 1, anchor: 0}
+    source: 'TODO: Ley 73 uses the average of the last 250 weeks; the engine uses a 5-year moving average'
+  accrual:
+    form: base_plus_increment
+    schedule:
+    - from: 2024
+      bands:
+      - up_to: {amount: 1, unit: UMA}
+        base_rate: 0.8
+        increment_per_year: 0.00563
+        max_rate: 1
+      - up_to: {amount: 1.25, unit: UMA}
+        base_rate: 0.7711
+        increment_per_year: 0.00814
+        max_rate: 1
+      - up_to: {amount: 1.5, unit: UMA}
+        base_rate: 0.5818
+        increment_per_year: 0.01178
+        max_rate: 1
+      - up_to: {amount: 1.75, unit: UMA}
+        base_rate: 0.4923
+        increment_per_year: 0.0143
+        max_rate: 1
+      - up_to: {amount: 2, unit: UMA}
+        base_rate: 0.4267
+        increment_per_year: 0.01615
+        max_rate: 1
+      - up_to: {amount: 2.25, unit: UMA}
+        base_rate: 0.3765
+        increment_per_year: 0.01756
+        max_rate: 1
+      - up_to: {amount: 2.5, unit: UMA}
+        base_rate: 0.3368
+        increment_per_year: 0.01868
+        max_rate: 1
+      - up_to: {amount: 2.75, unit: UMA}
+        base_rate: 0.3048
+        increment_per_year: 0.01958
+        max_rate: 1
+      - up_to: {amount: 3, unit: UMA}
+        base_rate: 0.2783
+        increment_per_year: 0.02033
+        max_rate: 1
+      - up_to: {amount: 3.25, unit: UMA}
+        base_rate: 0.256
+        increment_per_year: 0.02096
+        max_rate: 1
+      - up_to: {amount: 3.5, unit: UMA}
+        base_rate: 0.237
+        increment_per_year: 0.02149
+        max_rate: 1
+      - up_to: {amount: 3.75, unit: UMA}
+        base_rate: 0.2207
+        increment_per_year: 0.02195
+        max_rate: 1
+      - up_to: {amount: 4, unit: UMA}
+        base_rate: 0.2065
+        increment_per_year: 0.02235
+        max_rate: 1
+      - up_to: {amount: 4.25, unit: UMA}
+        base_rate: 0.1939
+        increment_per_year: 0.02271
+        max_rate: 1
+      - up_to: {amount: 4.5, unit: UMA}
+        base_rate: 0.1829
+        increment_per_year: 0.02302
+        max_rate: 1
+      - up_to: {amount: 4.75, unit: UMA}
+        base_rate: 0.173
+        increment_per_year: 0.0233
+        max_rate: 1
+      - up_to: {amount: 5, unit: UMA}
+        base_rate: 0.1641
+        increment_per_year: 0.02355
+        max_rate: 1
+      - up_to: {amount: 5.25, unit: UMA}
+        base_rate: 0.1561
+        increment_per_year: 0.02377
+        max_rate: 1
+      - up_to: {amount: 5.5, unit: UMA}
+        base_rate: 0.1488
+        increment_per_year: 0.02398
+        max_rate: 1
+      - up_to: {amount: 5.75, unit: UMA}
+        base_rate: 0.1422
+        increment_per_year: 0.02416
+        max_rate: 1
+      - up_to: {amount: 6, unit: UMA}
+        base_rate: 0.1362
+        increment_per_year: 0.02433
+        max_rate: 1
+      - up_to: {amount: 999999, unit: UMA}
+        base_rate: 0.13
+        increment_per_year: 0.0245
+        max_rate: 1
+    bands_after_last_step: wages
+    source: lss_1973
+  adjustments:
+    early: {method: linear, reduction_per_year: 0.05}
+    late: {method: none}
+    source: lss_1973
+  minimum_pension:
+    amount: {amount: 1.1106, unit: SM}
+    after_last_step: wages
+    top_up_paid_by: government
+    source: lss_1973
+  indexation:
+    in_payment: {prices: 1, real_wages: 0, anchor: 0}
+    first_indexation: year_after_award
+    minimum_pension_index: {prices: 1, real_wages: 1, anchor: 1}
+    source: lss_1973
+  lump_sum: {enabled: false, source: lss_1973}
+  # Survivors of members and pensioners of the 1973 scheme (transition generation), paid year by year
+  # by the Federal Government. Shares as in Cuadro 1 of the IMSS valuation of the Invalidity and Life
+  # Insurance at 31 Dec 2022. Not modelled, by decision of 17 Nov 2026: the end of a widow's pension on
+  # remarriage (with its settlement) and the final payment to an orphan.
+  survivors:
+    enabled: true
+    on_death_of: [pensioner, active_member]
+    # 150 weeks contributed, and still insured. Conservation of rights (art. 182 of the 1973 law, art. 150 of
+    # the 1997 law): after leaving, the right lasts a quarter of the weeks contributed, at least 12 months.
+    # Return after an absence (art. 151 of the 1997 law): up to 3 years, earlier weeks count at once; 3 to 6
+    # years, after 26 new weeks; more than 6 years, after 52 new weeks.
+    active_member_condition:
+      min_service: {weeks: 150}
+      insured_within: {share_of_service: 0.25, min_months: 12}
+      restored_after_return:
+      - {inactive_over: {years: 3}, new_service: {weeks: 26}}
+      - {inactive_over: {years: 6}, new_service: {weeks: 52}}
+    base: {for_pensioner: pension_in_payment, for_active_member: accrued_pension}
+    family_cap: 1                      # the family's pensions together: at most the deceased's pension
+    classes:
+    - class: spouse
+      share: 0.9
+    - class: child
+      share: 0.2
+      share_if_no_parent: 0.3
+      end_age: 16
+      student_end_age: 25
+    - class: parent
+      share: 0.2
+      only_if_no: [spouse, child]
+    starts: {after_pensioner_death: year_after_death, after_active_member_death: year_of_death}
+    source: 'TODO: articles of the 1973 law (the shares are those of arts. 127-137 of the 1997 law, IMSS valuation 2022, Cuadro 1)'
+  disability: {enabled: false}
+- id: imss_dc
+  label: DC system
+  type: funded_dc
+  source: lss_1997
+  membership: {first_contribution_from: 1997}
+  contribution_base:
+    floor: {amount: 0, unit: UMA}
+    ceiling: {amount: 25, unit: UMA}
+    after_last_step: wages
+    source: lss_1997
+  contributions:
+    employee: {rate: 0.01125}
+    employer:
+      rate: 0.02
+      tiers:
+      - from: 2023
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.03281
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.03575
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.03751
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.03869
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.03953
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.04016
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.04241
+      - from: 2024
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.03413
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.04
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.04353
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.04588
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.04756
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.04882
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.05331
+      - from: 2025
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.03544
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.04426
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.04954
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.05307
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.05559
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.05747
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.06422
+      - from: 2026
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.03676
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.04851
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.05556
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.06026
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.06361
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.06613
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.07513
+      - from: 2027
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.03807
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.05276
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.06157
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.06745
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.07164
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.07479
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.08603
+      - from: 2028
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.03939
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.05701
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.06759
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.07464
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.07967
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.08345
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.09694
+      - from: 2029
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.0407
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.06126
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.0736
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.08183
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.0877
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.09211
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.10784
+      - from: 2030
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.04202
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.06552
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.07962
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.08902
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.09573
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.10077
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.11857
+      - from: 2031
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          rate: 0.0315
+        - up_to: {amount: 1.5, unit: UMA}
+          rate: 0.04202
+        - up_to: {amount: 2, unit: UMA}
+          rate: 0.06552
+        - up_to: {amount: 2.5, unit: UMA}
+          rate: 0.07962
+        - up_to: {amount: 3, unit: UMA}
+          rate: 0.08902
+        - up_to: {amount: 3.5, unit: UMA}
+          rate: 0.09573
+        - up_to: {amount: 4, unit: UMA}
+          rate: 0.10077
+        - up_to: {amount: 9999, unit: UMA}
+          rate: 0.11875
+    self_employed: {rate: 0.06275}
+    government:
+      rate: 0.00225
+      flat_subsidy:
+      - from: 2023
+        bands:
+        - up_to: {amount: 1, unit: SM}
+          amount: {amount: 10.75, unit: MEX}
+        - up_to: {amount: 1.5, unit: UMA}
+          amount: {amount: 10, unit: MEX}
+        - up_to: {amount: 2, unit: UMA}
+          amount: {amount: 9.25, unit: MEX}
+        - up_to: {amount: 2.5, unit: UMA}
+          amount: {amount: 8.5, unit: MEX}
+        - up_to: {amount: 3, unit: UMA}
+          amount: {amount: 7.75, unit: MEX}
+        - up_to: {amount: 3.5, unit: UMA}
+          amount: {amount: 7, unit: MEX}
+        - up_to: {amount: 4, unit: UMA}
+          amount: {amount: 6.25, unit: MEX}
+        - up_to: {amount: 9999, unit: UMA}
+          amount: {amount: 0, unit: MEX}
+    tiers_after_last_step: wages
+    source: reform_2020
+  eligibility:
+    normal_age: 65
+    early_age: 60
+    min_service:
+    - {from: 2024, value: 15.86538461538461}
+    - {from: 2025, value: 16.34615384615385}
+    - {from: 2026, value: 16.82692307692308}
+    - {from: 2027, value: 17.30769230769231}
+    - from: 2028
+      value: {weeks: 925}
+    - from: 2029
+      value: {weeks: 950}
+    - from: 2030
+      value: {weeks: 975}
+    - from: 2031
+      value: {weeks: 1000}
+    min_annuity_multiple_of_minimum: 0
+    source: reform_2020
+  funded_dc:
+    payout: {type: annuity, indexed: true, term: life_expectancy}
+    source: lss_1997
+  minimum_pension:
+    amount: {amount: 2622, unit: MXN}
+    after_last_step: wages
+    supplements_after_last_step: wages
+    by_age:
+      from: 60
+      to: 65
+      steps_per_year: 1
+      add_amount: {amount: 38, unit: MXN}
+      add_share: 0
+    by_service:
+      from: 20
+      to: 25
+      steps_per_year: 2
+      add_amount: {amount: 187, unit: MXN}
+      add_share: 0
+    by_wage:
+      reference: {amount: 3300.53, unit: MXN}
+      from_multiple: 1
+      to_multiple: 5
+      steps_per_multiple: 1
+      add_amount: {amount: 0, unit: MXN}
+      add_share: 0.3
+    top_up_paid_by: government
+    source: reform_2020
+  # Survivors of members of the 1997 law who die while insured (Invalidity and Life Insurance; survivors
+  # stage 2: 2a rules 18 Nov 2026, 2b-2e 19 Nov 2026, user request). Base: the invalidity pension the deceased
+  # would have had = 35% of the average wage of the last 500 weeks of contributions, revalued with prices, at
+  # least the guaranteed pension (art. 141); shares as for Ley 73 (arts. 127-137, IMSS valuation 2022, Cuadro 1).
+  # Financing: IMSS pays the insurer the capital sum (monto constitutivo) less the individual account
+  # (art. 159); premium 2.5% of wages (arts. 147-148); heirs receive the account when no pension is due
+  # (art. 302). Deaths of Ley 97 old-age pensioners (survivor cover bought with the annuity): stage 3, not
+  # in the engine yet (pensioner deaths of DC annuitants leave no survivor pension).
+  survivors:
+    enabled: false
+    on_death_of: [pensioner, active_member]
+    active_member_condition:
+      min_service: {weeks: 150}
+      insured_within: {share_of_service: 0.25, min_months: 12}
+      restored_after_return:
+      - {inactive_over: {years: 3}, new_service: {weeks: 26}}
+      - {inactive_over: {years: 6}, new_service: {weeks: 52}}
+    base:
+      for_pensioner: pension_in_payment
+      for_active_member:
+        share_of_reference_wage: {rate: 0.35, weeks: 500, revaluation: prices}
+        minimum: scheme_minimum_pension     # H13: the guaranteed-pension table at the deceased's age and weeks
+    family_cap: 1
+    excess_of_account: raise_pensions  # art. 120: the family chooses; default raise the pensions (user, 19 Nov 2026, H14)
+    financing:
+      method: capital_sum_net_of_account          # art. 159
+      premium_rate: 0.025                         # arts. 147-148: employer 1.75%, worker 0.625%, state 0.125%
+      heirs_get_account_when_no_pension: true     # art. 302 (H9)
+      source: lss_1997
+    classes:
+    - class: spouse
+      share: 0.9
+    - class: child
+      share: 0.2
+      share_if_no_parent: 0.3
+      end_age: 16
+      student_end_age: 25
+    - class: parent
+      share: 0.2
+      only_if_no: [spouse, child]
+    starts: {after_pensioner_death: year_after_death, after_active_member_death: year_of_death}
+    source: lss_1997                   # arts. 127-137, 141, 150-151; IMSS valuation of the Invalidity and Life Insurance 2022, Cuadro 1
+  disability: {enabled: false}
+links:
+- {type: option_right, from: imss_db, to: imss_dc, rule: higher_of, source: 'TODO: transition rule (Ley 97, transitory articles): workers who contributed
+    before 1 July 1997 choose the higher pension'}

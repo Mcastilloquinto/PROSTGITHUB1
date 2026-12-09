@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prostv2/scenario.schema.json",
+  "title": "PROSTv2 scenario",
+  "description": "Everything that is not a legal rule: run settings, input data, macro and behavioural assumptions. Rates are fractions unless a file column says otherwise.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenario_version", "name", "country", "rules", "run", "data", "macro", "labour_market", "retirement", "wages"],
+  "properties": {
+    "scenario_version": { "const": "1.0" },
+    "name": { "type": "string", "pattern": "^[A-Za-z0-9_]+$", "description": "Prefix of the output files" },
+    "country": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "rules": { "type": "string", "description": "Path of the rule spec, relative to the repository root" },
+    "description": { "type": "string" },
+
+    "run": {
+      "type": "object", "additionalProperties": false,
+      "required": ["base_year", "horizon", "seed"],
+      "properties": {
+        "base_year": { "type": "integer" },
+        "horizon": { "type": "integer", "minimum": 1, "maximum": 150 },
+        "seed": { "type": "integer" },
+        "sample_percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "description": "Only used when the base data are not pre-sampled" },
+        "wage_average_over_months": { "type": "boolean", "description": "The average wage of the aggregates is over contributor-months (insured jobs in a month): base-year wages are scaled by sex so that the months-weighted average equals the per-person average, and wage growth applies to the months-weighted average (Marola, 10 Nov 2026; Mexico +8%; folded in 24 Nov 2026; default false)" },
+        "mortality_at_start_of_year": { "type": "boolean", "description": "Deaths in year t use the age at the start of t and the mortality table of t - 1, the life-table meaning of q and what PROST 15 does (option L of Marola, folded in 23 Nov 2026; default false: the age reached in t and the table of t)" },
+        "base_wage_factor": { "type": "number", "exclusiveMinimum": 0 },
+        "outputs": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "folder": { "type": "string" },
+            "person_year_file": { "type": "boolean", "description": "Export every affiliate in every year (large; needs a lot of memory)" },
+            "charts": { "type": "boolean" },
+            "histograms": { "type": "boolean" },
+            "keep_zero_pensions": { "type": "boolean", "description": "Keep a pensioner record for members who leave with no pension and no lump sum" },
+            "diagnostics": { "type": "boolean", "description": "Write the intermediate tables Diag-*.csv by year, sex, single age, wage decile, pension class and type, with the checks of the stock-flow identities and of the deaths against the mortality rates (engine/report/diagnostics.do; Marola, 6 Dec 2026; default false)" },
+            "diagnostics_coverage_tolerance": { "type": "number", "minimum": 0, "maximum": 0.1, "description": "[Marola, 8 Dec 2026] The Diag-0 coverage check (affiliates alive / population by year, sex and age) fails above 1 + this value. For the sampling noise of weighted records (Mexico: 0.005 with records of weight 100). Default 0" }
+          }
+        }
+      }
+    },
+
+    "data": {
+      "type": "object", "additionalProperties": false,
+      "required": ["input_folder", "affiliates", "pensioners", "population", "mortality", "life_expectancy", "affiliation_rates"],
+      "properties": {
+        "input_folder": { "type": "string" },
+        "affiliates": { "$ref": "#/$defs/file" },
+        "pensioners": { "$ref": "#/$defs/file" },
+        "population": { "$ref": "#/$defs/file" },
+        "mortality": { "$ref": "#/$defs/file" },
+        "life_expectancy": { "$ref": "#/$defs/file" },
+        "affiliation_rates": { "$ref": "#/$defs/file" },
+        "working_age": {
+          "type": "object", "additionalProperties": false, "required": ["min", "max"],
+          "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } }
+        },
+        "cap_base_reference_wage": { "type": "boolean", "description": "Stop the base-year reference wage at the contribution ceiling of the person's class (correction 6 of Marola, folded in 23 Nov 2026; default false)" },
+        "no_hope_backlog": { "enum": ["keep", "remove"], "description": "[Marola, 8 Dec 2026] Members of the base-year file who could no longer get a pension before the first projection year (past the oldest age of claim, or, with retirement.leave_if_no_hope_of_pension, missing more service than the months left to that age). keep (default): the engine sends them all out in the first year, a one-off backlog of lump sums. remove: they are taken out at setup (they took their balance before, or will never claim) and listed in Base-no-hope-backlog.csv (engine/setup/no_hope_backlog.do)" },
+        "pensioners_in_affiliate_file": {
+          "type": "object", "additionalProperties": false, "required": ["share"],
+          "description": "[Marola, 7 Dec 2026] The base-year affiliate file still holds people who already receive a DB old-age pension (registers not cleaned). In each age x sex cell, the members with no contribution in the base year who meet the old-age conditions and could have claimed are removed, up to share x the old-age DB pensioners of the cell in the pensioner file, longest able to claim first (engine/setup/pensioners_in_affiliates.do). Absent or share 0 = off: nothing changes",
+          "properties": {
+            "share": { "type": "number", "minimum": 0, "maximum": 1, "description": "Part of the old-age DB pensioners assumed to be still in the affiliate file (1 = all)" },
+            "max_eligible_file": { "$ref": "#/$defs/file", "description": "[Marola, 8 Dec 2026] Optional csv with columns age (base-year age), gender, max_eligible (people). After the removal by share, DB members of the cell who meet the old-age conditions in the first projection year (contributors and non-contributors) are compared with max_eligible; while they are more, further candidates (no contribution, could have claimed) are removed in the same order. Cells not in the file have no cap. Use it when the stock of eligible members implied by the awards of the rate table is known (Mexico: awards of 2015-2019 by age, scaled to the awards of the base year)" },
+            "max_eligible_by": { "enum": ["age", "sex_total"], "description": "[Marola, 8 Dec 2026] How the cap of max_eligible_file applies. age (default): the cap of each cell. sex_total: for each sex, the total excess over the cells of the file, max(eligible - cap, 0), is shared among the cells above their own cap in proportion to their excess (use it when the file gives the right total but the model has the eligible at other ages)" }
+          }
+        }
+      }
+    },
+
+    "macro": {
+      "type": "object", "additionalProperties": false, "required": ["macro_file"],
+      "description": "One file of macro assumptions: year, cpi, real_wage_growth, gdp_real_growth, gdp_lcu_billions, anchor (percent a year; GDP in billions at current prices). Nominal wage growth = (1 + cpi)(1 + real_wage_growth) - 1 is computed by the engine. tools/make_macro_file.py converts an old wage-growth file and GDP file.",
+      "properties": {
+        "macro_file": { "$ref": "#/$defs/file" },
+        "gdp_shares": { "type": "boolean", "description": "Report financing and charts as shares of the GDP of the macro file (default true)" }
+      }
+    },
+
+    "labour_market": {
+      "type": "object", "additionalProperties": false, "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["open", "closed_workforce"] },
+        "assumptions_file": { "$ref": "#/$defs/file" },
+        "job_entry_model": { "$ref": "#/$defs/file" },
+        "job_exit_model": { "$ref": "#/$defs/file" },
+        "pension_pull": { "type": "boolean" },
+        "targets_by_group": { "oneOf": [{ "$ref": "#/$defs/file" }, { "type": "null" }], "description": "Optional csv (year, emp_rate and gender and/or age_grp): one employment anchor per group, each with its own target (option C of Marola and the split by sex of 18 Nov 2026; folded in 24 Nov 2026). Groups without a row keep the overall target" },
+        "contributors_over_population": { "type": "object", "additionalProperties": false, "required": ["hold"], "description": "[Marola, 8 Dec 2026] The employment target of each group is its contributors (full-time equivalents: months worked / 12) over the POPULATION of the group, instead of a share of its affiliates. hold: first_year = the share the engine measures in the first projection year is kept in every later year; yearly_change = assumed change of the share a year. Groups by sex and by age group; the population of a group is counted within data.working_age. With targets_by_group, the file applies in the first projection year only. engine/blocks/coverage_targets.do. Default: off", "properties": { "hold": { "enum": ["first_year"] }, "by_sex": { "type": "boolean", "description": "One share for each sex (default true)" }, "age_groups": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 }, "description": "First age of each group; an age below the second value is in the first group. Default: one group of all ages" }, "yearly_change": { "type": "object", "additionalProperties": false, "description": "Assumed change of the share a year, as a fraction (0.005 = 0.5% a year): all, or male and female; until = last year of the change (default: no end)", "properties": { "all": { "type": "number" }, "male": { "type": "number" }, "female": { "type": "number" }, "until": { "type": "integer" } } }, "source": { "type": "string" } } },
+        "closed_group": { "type": "boolean", "description": "No new affiliates enter (short horizons, schemes closed to new members, the liabilities of today's members); switch of Marola, folded in 23 Nov 2026; default false" },
+        "entry_hazard_factors": { "oneOf": [ { "$ref": "#/$defs/file" }, { "type": "null" } ], "description": "Optional csv (gender, age, entry_factor): multiplies the monthly entry hazard before the employment anchor; ages not listed keep 1" },
+        "target_ramp": {
+          "type": "object", "additionalProperties": false, "required": ["years"],
+          "description": "The employment-rate target moves in a straight line from a starting rate in the base year to the target of the assumptions file over this many years (H1, user decision of 19 Nov 2026). from: base_year = the rate of the base-year file (mean months contributed / 12, as the engine measures it), or a number",
+          "properties": {
+            "years": { "type": "integer", "minimum": 1 },
+            "from": { "oneOf": [ { "const": "base_year" }, { "type": "number", "minimum": 0, "maximum": 1 } ] }
+          }
+        },
+        "workforce_file": { "$ref": "#/$defs/file" },
+        "target_hold_base_rate": { "type": "boolean", "description": "[Marola, 8 Dec 2026] The employment-rate target is the rate of the base-year file (mean months contributed / 12, after the options that remove records) in every projection year: no ramp, the rate of the assumptions file is not used. Default false" },
+        "entry_within_population": { "type": "boolean", "description": "[Marola, 8 Dec 2026] New affiliates of a cell of age x sex enter only up to the population of the cell not yet affiliated (population - affiliates at the start of the year who reach that age), so that affiliates never exceed the population. New affiliates above that number are dropped at random. Default false (new affiliates = rate x population, whatever the stock)" },
+        "first_year_start_state": { "enum": ["months", "reference_month"], "description": "[Marola, 8 Dec 2026] Employment state at the start of the first projection year. months (default) = probability months contributed in the base year / 12, as in every later year. reference_month = employed if the person contributed in the reference month of the base-year data (base-file variable contr_ref, 0/1; Mexico: December), the month the contributors of the aggregates are counted in" },
+        "source": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "mode": { "const": "open" } } }, "then": { "required": ["assumptions_file", "job_entry_model", "job_exit_model"] } },
+        { "if": { "properties": { "mode": { "const": "closed_workforce" } } }, "then": { "required": ["workforce_file"] } }
+      ]
+    },
+
+    "retirement": {
+      "type": "object", "additionalProperties": false, "required": ["behaviour"],
+      "properties": {
+        "behaviour": { "enum": ["when_eligible", "model", "rate_table"] },
+        "model": { "$ref": "#/$defs/file" },
+        "model_age_range": { "type": "object", "additionalProperties": false, "required": ["min"], "description": "Ages the retirement model is evaluated at: younger ages use min; with max, older ages use max (a cap); without max, the model is used at every age (no cap; user decision of 19 Nov 2026)", "properties": { "min": { "type": "number" }, "max": { "type": "number" } } },
+        "rate_table": { "$ref": "#/$defs/file" },
+        "anchor": {
+          "type": "object", "additionalProperties": false, "required": ["enabled"],
+          "properties": { "enabled": { "type": "boolean" }, "share_of_eligible": { "type": "number", "minimum": 0, "maximum": 1 } }
+        },
+        "leave_if_no_hope_of_pension": { "type": "boolean" },
+        "claim_without_service": {
+          "type": "object", "additionalProperties": false,
+          "description": "[Marola, 8 Dec 2026] Members who are not eligible for a pension (they lack the service) and have reached the earliest age of claim of their scheme ask for the pension, are refused and leave with their balance (lump sum where the rules give one), with a yearly probability by sex and age. Give rates_file (columns gender, age, rate) or counts_file (columns gender, age, count: claims refused in a year of data; the engine sets the rates of each cell in the first projection year as count / members at risk, at most 1, and keeps them; written to Base-claim-without-service-rates.csv). Ages not in the file: no claim (with after_oldest_age: keep, ages above the last age of the file take its rate). With the option on, leave_if_no_hope_of_pension is not applied (the claims replace it, so nobody leaves with the balance before the earliest age of claim); the oldest age sends everyone out unless after_oldest_age is keep. engine/sim/retirement.do",
+          "oneOf": [ { "required": ["rates_file"] }, { "required": ["counts_file"] } ],
+          "properties": {
+            "rates_file": { "$ref": "#/$defs/file" },
+            "counts_file": { "$ref": "#/$defs/file" },
+            "counts_year": { "type": "integer", "description": "Year of the counts (documentation)" },
+            "who": { "enum": ["not_contributing", "all"], "description": "Members at risk: those with no contribution in the year (default) or all" },
+            "after_oldest_age": { "enum": ["exit", "keep"], "description": "[Marola, 8 Dec 2026] Members not eligible for a pension who reach the oldest age of claim (too_old_to_retire). exit (default): they leave with their balance at that age. keep: they stay affiliated with their balance, take no part in the labour market (no work, not in the employment anchor), and claim each year at the rate of the last age of the file, by sex (Mexico: 2021 refusals at 75+ were 3.4% of all refusals). With data.no_hope_backlog: remove, members past the oldest age are not taken out" },
+            "unclaimed_from_age": { "type": "integer", "minimum": 0, "description": "[Marola, 8 Dec 2026] Accounts nobody claims. Members who are not eligible for a pension, have reached this age and did not contribute in the year leave the affiliates (after the claims of the year). Members of that age who still contribute stay. Absent: off. Mexico: 70 (decree of 1 May 2024: balances of inactive accounts of IMSS workers aged 70 or more go to the Fondo de Pensiones para el Bienestar). engine/blocks/unclaimed_accounts.do" },
+            "unclaimed_balance_to": { "enum": ["member", "fund"], "description": "[Marola, 8 Dec 2026] Where the balance of an unclaimed account goes. member (default): paid to the member as a lump sum at that age. fund: to a public fund; it is not a lump sum to the member (Financing.csv: unclaimed_accounts, unclaimed_to_fund; the balance of the scheme does not change; later claims against the fund are not modelled)" },
+            "source": { "type": "string" }
+          }
+        },
+        "never_claim_share": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of the newly eligible who never claim a pension: they do not retire with one and leave without one at the oldest age (option F of Marola, folded in 24 Nov 2026). Absent = everybody claims" },
+        "never_claim_share_base": { "type": "number", "minimum": 0, "maximum": 1, "description": "The same share for those already eligible in the base year (default never_claim_share)" },
+        "claim_when_not_contributing": { "type": "boolean", "description": "true: an affiliate who can draw a pension and did not contribute in the year claims it at once, whatever the behaviour rule (default false)" },
+        "max_eligibility_age": { "type": "number", "description": "Only when the rules give no eligibility.mandatory_age; otherwise derived from it (C3) and, if given, must equal it" },
+        "source": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "behaviour": { "const": "model" } } }, "then": { "required": ["model", "model_age_range"] } },
+        { "if": { "properties": { "behaviour": { "const": "rate_table" } } }, "then": { "required": ["rate_table"] } }
+      ]
+    },
+
+    "wages": {
+      "type": "object", "additionalProperties": false,
+      "description": "Wage growth of individuals. growth_method lifecycle_model (the old rule: a regression by system-wide decile, kept for the goldens) or lifetime_decile_steps (docs/wage_decile_plan.md, user decisions of 19 Nov 2026: each affiliate keeps one decile within sex and age for life; wage x (1 + aggregate growth) x step(sex, age, decile) from step_table; reports use system-wide deciles of each year's wages)",
+      "properties": {
+        "growth_method": { "enum": ["lifecycle_model", "lifetime_decile_steps"], "default": "lifecycle_model" },
+        "lifecycle_model": { "$ref": "#/$defs/file" },
+        "step_table": { "$ref": "#/$defs/file", "description": "Columns gender, age, decile, wage_step: the change of a worker's wage RELATIVE TO THE ECONOMY-WIDE AVERAGE from age to age + 1 (1 = grows like the average). The anchor is the economy-wide wage growth of the macro file: wage x (1 + economy-wide growth) x step, then all wages are rescaled so that the average grows by exactly the economy-wide rate. Ages not in the table: step 1" },
+        "female_wage_path": {
+          "type": "array",
+          "description": "Women's wages relative to men's, as a multiple of the base-year gap (1 = unchanged; e.g. 1.05 = women earn 5% more relative to men than in the base year), straight lines between the points, constant after the last (critique of Marola, 18 Nov 2026; folded in 24 Nov 2026). Absent = the base-year gap throughout",
+          "items": { "type": "object", "additionalProperties": false, "required": ["year", "value"],
+                     "properties": { "year": { "type": "integer" }, "value": { "type": "number", "exclusiveMinimum": 0 } } }
+        },
+        "rerank_entrants": { "type": "boolean", "description": "lifetime_decile_steps: an entrant's lifetime decile is where the wage drawn for them falls among contributors of the same sex and age (base-year cut points grown with wages), not the decile drawn (critique of Marola, 18 Nov 2026; default false)" },
+        "max_reliable_age": { "type": "number" },
+        "pool_ages_from": { "type": "number" },
+        "entrant_wages_file": { "oneOf": [ { "$ref": "#/$defs/file" }, { "type": "null" } ] },
+        "source": { "type": "string" }
+      },
+      "if": { "properties": { "growth_method": { "const": "lifetime_decile_steps" } }, "required": ["growth_method"] },
+      "then": { "required": ["step_table"] },
+      "else": { "required": ["lifecycle_model"] }
+    },
+
+    "disability_behaviour": {
+      "type": "object", "additionalProperties": false,
+      "description": "Behaviour of the disability block of the DB scheme (stage D1, 19 Nov 2026). Needed when the rules switch disability on.",
+      "required": ["incidence_file"],
+      "properties": {
+        "incidence_file": { "$ref": "#/$defs/file", "description": "Columns gender, age, rate (annual chance that a covered affiliate becomes disabled), share_partial, share_care (shares of the new disabled; the rest full)" },
+        "mortality_multiplier": {
+          "description": "Mortality of disability pensioners relative to the population table: one number for all ages, or a file (columns gender, age, multiplier; user decision of 19 Nov 2026). Default 1",
+          "oneOf": [
+            { "type": "number", "exclusiveMinimum": 0 },
+            { "type": "object", "additionalProperties": false, "required": ["file"], "properties": { "file": { "$ref": "#/$defs/file" } } }
+          ]
+        },
+        "source": { "type": "string" }
+      }
+    },
+
+    "survivor_behaviour": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "estimates_file": { "$ref": "#/$defs/file" },
+        "claim_rate": { "oneOf": [ { "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" } ] },
+        "multi_survivor_share": { "oneOf": [ { "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" } ] },
+        "records_per_family": { "type": "integer", "minimum": 1 },
+        "children_per_family": { "type": "number", "minimum": 0 },
+        "spouse_age_gap": { "type": "number" },
+        "student_share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "orphan_only_share": { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of the claims that are children without a surviving parent" },
+        "parents_only_rate": { "type": "number", "minimum": 0, "maximum": 1, "description": "Probability that a death leaves dependent parents and no spouse or child" },
+        "parents_per_family": { "type": "number", "minimum": 0 },
+        "parent_age_gap": { "type": "number", "description": "Years by which a parent is older than the deceased" },
+        "dc_in_service_factor": { "type": "number", "minimum": 0, "description": "[Marola, 8 Dec 2026] Factor on the probability that the death of a covered DC member in service leaves a survivor pension (the claim rate and the parents' rate, also those of older_deaths), for the survivor pensions of the DC scheme only (engine/blocks/survivors_dc.do). The deaths with no pension leave the account to the heirs. Default 1 (no change). Use it to calibrate the number of DC survivor pensions to a valuation" },
+        "older_deaths": {
+          "type": "object", "additionalProperties": false, "required": ["from_age"],
+          "description": "Family settings for active members who die at from_age or older, where they differ from the settings above (older people rarely leave children)",
+          "properties": {
+            "from_age": { "type": "number", "minimum": 0 },
+            "claim_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "multi_survivor_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "orphan_only_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "parents_only_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "pensioner_deaths": {
+          "type": "object", "additionalProperties": false,
+          "description": "Family settings for the death of a pensioner, where they differ from those of an active member (the settings above)",
+          "properties": {
+            "claim_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "multi_survivor_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "orphan_only_share": { "type": "number", "minimum": 0, "maximum": 1 },
+            "parents_only_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "source": { "type": "string" }
+      }
+    },
+
+    "job_categories": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "enabled": { "type": "boolean" }, "shares_file": { "$ref": "#/$defs/file" }, "source": { "type": "string" } }
+    },
+
+    "finance": {
+      "type": "object", "additionalProperties": false,
+      "description": "Keyed by scheme id",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "employer_rate_paid": { "$ref": "rules.schema.json#/$defs/tv_number" },
+            "admin_cost_share": { "$ref": "rules.schema.json#/$defs/tv_number" },
+            "valuation_discount_rate": { "$ref": "rules.schema.json#/$defs/tv_number" },
+            "gross_return": { "$ref": "rules.schema.json#/$defs/tv_number" },
+            "asset_fee": { "$ref": "rules.schema.json#/$defs/tv_number", "description": "Funded DC: yearly fee as a share of the account" },
+            "flat_fee": { "$ref": "rules.schema.json#/$defs/tv_money", "description": "Funded DC: flat fee a month" },
+            "annuity_discount_rate": { "$ref": "rules.schema.json#/$defs/tv_number", "description": "Funded DC: real discount rate of the annuity factor" },
+            "return_is_real": { "type": "boolean" },
+            "source": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "charts": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "currency_label": { "type": "string" },
+        "years": { "type": "array", "items": { "type": "integer" } },
+        "scheme_labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "file": { "type": "string", "minLength": 1, "description": "Path relative to data.input_folder" }
+  }
+}

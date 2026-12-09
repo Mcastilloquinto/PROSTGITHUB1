@@ -1,0 +1,94 @@
+# Albania - compile check of rules/ALB/rules.yaml (stage 2 of the Albanian plan, 18 Nov 2026).
+# The Albanian base-year files do not exist yet (stage 3), so the data section points at the frozen
+# Mozambican inputs: this file exists only to check that the rules compile to engine tables.
+# Do not run it. The working scenario will be scenarios/ALB/baseline.yaml.
+
+scenario_version: "1.0"
+name: ALB_rules_check
+country: ALB
+rules: rules/ALB/rules.yaml
+description: "Compiles the Albanian rules with stand-in data files. NOT a scenario to run."
+
+run:
+  base_year: 2022
+  horizon: 76
+  seed: 2
+  sample_percent: 1            # ignored: the base data are pre-sampled (weights imply 10%)
+  base_wage_factor: 1
+  outputs:
+    folder: build/runs
+    person_year_file: false    # export exists but needs more than 20 GB at this size
+    charts: false
+    histograms: false
+    keep_zero_pensions: false
+
+data:
+  input_folder: "tests/golden/inputs/MOZ"      # frozen copies (freeze_inputs.py)
+  affiliates: synthetic_affiliates_MOZ_10pct_sample_annualized.dta
+  pensioners: synthetic_pensioners_MOZ_10pct_sample.dta
+  population: Defaults/population/population_MOZ.csv
+  mortality: Defaults/mortality/mortality_MOZ.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MOZ.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MOZ_10_SYNTHETIC_DATA_10pct.csv
+  working_age: {min: 15, max: 64}
+
+macro:
+  # built from the wage-growth and GDP files of the first golden (tools/make_macro_file.py)
+  macro_file: macro_assumptions_MOZ_golden.csv
+  gdp_shares: true
+
+labour_market:
+  mode: closed_workforce
+  workforce_file: workforce_assumptions_MOZ.csv
+  pension_pull: false
+  source: "TODO: source of the workforce path"
+
+retirement:
+  behaviour: rate_table
+  # The table as it was when the golden baseline was run (SHA-256 bdbc347b... in MANIFEST.md).
+  # retirement_rates_MOZ.csv itself was replaced on 16 Nov 2026 15:43, after the golden run.
+  rate_table: Defaults/retirement/retirement_rates_MOZ_before_20261116.csv
+  anchor: {enabled: false, share_of_eligible: 0.125}
+  leave_if_no_hope_of_pension: false
+  max_eligibility_age: 75
+  source: "INPS retirement rates; TODO: document"
+
+wages:
+  lifecycle_model: "Defaults/lifecycle wages/lifecycle_wages_MOZ_cage.ster"
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: "Defaults/lifecycle wages/entrant_wages_MOZ.csv"
+  source: "Pre-processing step 05"
+
+disability_behaviour:
+  incidence_file: Defaults/disability/disability_incidence_ALB.csv   # stand-in (stage D1, 19 Nov 2026)
+  mortality_multiplier: 1
+
+survivor_behaviour:
+  estimates_file: Defaults/survivors/survivor_parameters_MOZ.csv   # claim rate, multi-survivor share (step 09)
+  claim_rate: null             # null = use the estimate
+  multi_survivor_share: null
+  records_per_family: 1
+  children_per_family: 2
+  spouse_age_gap: 5
+  student_share: 0
+  source: "Pre-processing step 09; family structure: TODO"
+
+job_categories:
+  enabled: true
+  shares_file: Defaults/careers/job_category_shares_decile_MOZ.csv
+  source: "Pre-processing step 10 (Ministry file, April 2025)"
+
+finance:
+  sii_db:
+    employer_rate_paid:
+      - {from: 2024, value: 0.014}
+      - {from: 2025, value: 0.038}
+      - {from: 2026, value: 0.03}
+    admin_cost_share: 0.02
+    valuation_discount_rate: 0.035
+    source: "TODO: source of the rates actually paid, administration cost and discount rate"
+
+charts:
+  currency_label: MZN
+  scheme_labels: {sii_db: DB system}

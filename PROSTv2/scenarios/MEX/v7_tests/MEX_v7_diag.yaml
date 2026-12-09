@@ -1,0 +1,172 @@
+# Mexico v7 (Marola, 8 Dec 2026; update 25): MEX_v6_diag plus four changes, marked [v7] (decisions of Marola, 8 Dec,
+# 13:10):
+#   cap   the cap on the eligible 1973-law members of the base year applies to the total of each sex, not to each age
+#         (run v6: the eligible men matched the cap in total, 479,200 against 479,202, but the model has them younger,
+#         so the cap by age removed 45,600 men aged 60-61; women stay as in v6)
+#   75+   members without the weeks who reach 75 keep their account, take no part in the labour market and claim it each
+#         year at the rate of age 74 (run v6: 33 thousand left at 75 in 2025, 75 thousand in 2030, 29% and 41% of the
+#         lump sums, against 3.4% of the 2021 refusals at 75 and over)
+#   Diag-0 coverage check with a tolerance of 0.5% (run v6: 6 cells up to 1.0011, sampling noise of records of weight 100)
+#   GDP   shares of GDP in Financing: GDP of 2024 (INEGI) and real growth of the IMF (WEO October 2026) in the macro file,
+#         2% a year after 2031 (Mexico/Code 00017)
+# Everything of v4 to v6 stays (marked [v4], [v5] and [v6]).
+# Before running: Mexico/Code 00017 once (adds GDP to macro_assumptions_MEX.csv). 00010 and 00011 are not needed again
+# (same affiliate file as v6).
+# The tables are written as 1_PROSTv2-MEX_v7_diag-*.csv in the outputs folder.
+
+scenario_version: "1.0"
+name: MEX_v7_diag
+country: MEX
+rules: scenarios/MEX/v5_tests/rules_MEX_v5.yaml   # [v5] the v4 rules plus imss_db.account_at_award
+description: "v6 plus update 25: cap on the eligible by total and sex, members past 75 without the weeks keep their account, coverage tolerance in Diag-0, GDP shares, 2025-2104."
+
+run:
+  base_year: 2024
+  horizon: 80
+  seed: 2
+  sample_percent: 1            # ignored: the base data are pre-sampled
+  base_wage_factor: 1
+  outputs:
+    folder: ../Mexico/Outputs     # G1 (18 Nov 2026): Mexican outputs in World Bank\Mexico
+    person_year_file: false
+    charts: false
+    histograms: false
+    keep_zero_pensions: true
+    diagnostics: true           # intermediate tables Diag-*.csv
+    diagnostics_coverage_tolerance: 0.005   # [v7] coverage check of Diag-0 fails above 1.005 (sampling noise)
+
+data:
+  input_folder: "../Mexico/Inputs"   # G1: copies of the Mexican inputs (from Mozambique\Input and PROSTv2\inputs\MEX)
+  affiliates: synthetic_affiliates_1pct_sample_v5_annualized.dta   # [v5] Mexico/Code 00015, 00010 (change 6), 00011 (change 5); was ..._v3_annualized.dta
+  pensioners: synthetic_pensioners_1pct_sample.dta
+  population: Defaults/population/population_MEX.csv
+  mortality: Defaults/mortality/mortality_MEX.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MEX.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MEX_10_SYNTHETIC_DATA_10pct.csv
+  working_age: {min: 15, max: 64}
+  pensioners_in_affiliate_file:      # [Marola, 7 Dec 2026] off when absent
+    share: 1                         # all the old-age DB pensioners are assumed to be still in the affiliate file
+    # [v4] N7: eligible 1973-law members of each base-year age 60-74 at most the members at risk of table B' scaled to
+    # the IMSS awards of 2024 (305,625; Memoria Estadistica 2024, table X.22). Mexico/Code 00013
+    max_eligible_file: Defaults/retirement/max_eligible_MEX_base_age.csv
+    # [v7] the cap applies to the total of each sex over ages 60-74; the excess is removed where the cells are above
+    # their own cap (decision of Marola, 8 Dec 2026). Was: by age (default)
+    max_eligible_by: sex_total
+  # [v5] C1: members who could no longer get a pension before 2025 (past 75, or missing more service than the months
+  # left to 75) are taken out at setup: the v3 run sent them all out in 2025 (254 thousand lump sums against 91 thousand
+  # in 2026; SHCP file: 83,223 pensions refused in 2021). Listed in Base-no-hope-backlog.csv. [v6] With the claims below,
+  # the backlog is only the members past 75 without a pension
+  no_hope_backlog: remove
+
+macro:
+  # built from wage_growth_MEX.csv (tools/make_macro_file.py); [v7] GDP added by Mexico/Code 00017: GDP of 2024 at current
+  # prices, INEGI (33,506,847 million pesos); real growth of the IMF WEO October 2026 for 2025-2031; 2% a year after
+  # 2031 (the default of the generic pipeline after the WEO horizon). Nominal GDP = real growth x the cpi of the file
+  macro_file: macro_assumptions_MEX.csv
+  gdp_shares: true                 # [v7] was false (the file had no GDP)
+
+labour_market:
+  mode: open
+  assumptions_file: labor_market_assumptions.csv
+  job_entry_model: Defaults/transitions/job_entry_model_MEX_10_LIFETIME_DECILE.ster   # Mexico\Code\00004 (lifetime decile; 19 Nov 2026)
+  job_exit_model: Defaults/transitions/job_exit_model_MEX_10_LIFETIME_DECILE.ster   # Mexico\Code\00004 (lifetime decile; 19 Nov 2026)
+  pension_pull: false
+  # H1 (user decision of 19 Nov 2026): the employment target moves from the base-file rate (0.315 with the first file;
+  # about 0.41 with the v3 file) to the file's 0.453 in a straight line over five years, instead of jumping in the
+  # first projection year
+  # [v4] I1/N2 (decision of 8 Dec 2026): the target stays at the base-year rate (about 0.42 after the records taken
+  # out) in every year. The ramp to 0.453 made contributors 5% higher than the IMSS in 2025. Was:
+  #   target_ramp: {from: base_year, years: 5}
+  target_hold_base_rate: true
+  # [v4] N1: new affiliates of a cell of age x sex only up to the population not yet affiliated (in the v3 run
+  # affiliates passed the population at men 43-57 in 2027-2043)
+  entry_within_population: true
+  # [v4] C1: in 2025 a person starts the year employed if he contributed in December 2024 (contr_ref, 00011 change 4)
+  first_year_start_state: reference_month
+  source: "Pre-processing step 04; targets: TODO"
+
+retirement:
+  behaviour: rate_table            # table B' (6 Dec 2026); baseline_v2_diag uses the model
+  rate_table: Defaults/retirement/retirement_rates_MEX_pension_start_dates.csv   # Mexico/Code 00012 (or 00001)
+  # Correction 4 of Marola (user decision of 24 Nov 2026): the model is estimated with the engine's eligibility rule
+  # (500 weeks, service before 1997 imputed as in the base year): Mexico\Code\00006-00007. Was ..._AGE_ONLY.ster
+  model: Defaults/transitions/retirement_model_MEX_ANNUAL_DATA_VERY_LOW_AGE_ONLY_C4.ster
+  model_age_range: {min: 60}       # no max: the model is used at every age (user decision of 19 Nov 2026; was capped at 65)
+  # Table option (B', user decision of 19 Nov 2026): behaviour: rate_table with
+  #   rate_table: Defaults/retirement/retirement_rates_MEX_pension_start_dates.csv   (Mexico\Code\00001)
+  # rates by years from the normal retirement age, from the exact start dates of the 1973-law pensions
+  anchor: {enabled: false, share_of_eligible: 0.125}
+  leave_if_no_hope_of_pension: true   # [v6] not applied while claim_without_service is on (kept for the backlog of 75+)
+  # [v6] N8: members without the weeks ask for the pension from the earliest age of claim and leave with their balance.
+  # Rates by sex and age set in 2025 = refusals of 2021 (Mexico/Code 00016) / members at risk in 2025 (written to
+  # Base-claim-without-service-rates.csv). 2021: 80,373 refusals at 60-74, 67% at 60-64; run v3: 12% of the lump sums
+  # of 2026 at 60-64
+  claim_without_service:
+    counts_file: Defaults/retirement/claims_refused_MEX_2021.csv
+    counts_year: 2021
+    who: not_contributing
+    # [v7] members without the weeks who reach 75 keep their account (no work, out of the employment anchor) and claim
+    # it each year at the rate of age 74 by sex (decision of Marola, 8 Dec 2026). Was: they left with the balance at 75
+    after_oldest_age: keep
+    source: "SHCP, pension requests refused in 2021 (December2021_negdas.dta, file of Marola, 8 Dec 2026)"
+  source: "Pre-processing steps 07-08"
+
+wages:
+  # One decile within sex and age for life, the same rule in every country (docs/wage_decile_plan.md,
+  # user decisions of 19 Nov 2026); lifecycle_model below is no longer read
+  growth_method: lifetime_decile_steps
+  # Steps from the base-year wages at each age, as for Mozambique and Albania (user decision of 19 Nov 2026,
+  # after the panel steps of Mexico\Code\00002 flattened the age profile: docs/wage_decile_plan.md, section 7)
+  step_table: "Defaults/lifecycle wages/wage_steps_MEX_cross.csv"   # Mexico\Code\00003 (base-year wages)
+  lifecycle_model: "Defaults/lifecycle wages/lifecycle_wages_MEX_cage.ster"
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: "Defaults/lifecycle wages/entrant_wages_MEX.csv"
+  source: "Pre-processing step 05"
+
+survivor_behaviour:
+  # Deaths in service: from table V.8 of the IMSS valuation 2022 (tools/calibrate_survivor_settings_MEX.py,
+  # docs/mexico_survivor_calibration.md): 0.67 spouses, 0.94 orphans and 0.20 parents per death.
+  claim_rate: 0.6702
+  multi_survivor_share: 0.7
+  records_per_family: 3            # a spouse and two child records
+  children_per_family: 2           # assumed
+  orphan_only_share: 0             # assumed: the table does not separate orphans without a parent
+  parents_only_rate: 0.1995
+  parents_per_family: 1            # assumed
+  parent_age_gap: 25               # assumed
+  spouse_age_gap: 5                # assumed
+  student_share: 0.33
+  # Deaths in service at 50 or older (user decision of 17 Nov 2026): a spouse, or parents, but no children under 16.
+  # Parents: those aged 72 and over in table V.8 (a parent is taken to be at least 22 years older than the deceased).
+  older_deaths: {from_age: 50, multi_survivor_share: 0, orphan_only_share: 0, parents_only_rate: 0.0271}
+  # Deaths of old-age pensioners: a spouse only, with probability 0.43 = DB widow(er) pensions that end in a year
+  # (53,900 of 1.11 million) per death of a DB old-age pensioner (126,100), from the client's aggregated stocks
+  # of the base year (tools/one_off/survivors_pensioner_claim_rate.py). Approximate: stationary stock assumed.
+  pensioner_deaths: {claim_rate: 0.43, multi_survivor_share: 0, orphan_only_share: 0, parents_only_rate: 0}
+  # [v4] I4: 1997-law survivor pensions of deaths in service. The v3 run gave 714.8 thousand new records in 2025-2030
+  # against 181.2 thousand in the IMSS valuation of the Invalidity and Life Insurance 2022 (tables VII.1.1 and VII.2.4,
+  # records); 181.2 / 714.8 = 0.25. Rough: one factor for all ages and years
+  dc_in_service_factor: 0.25
+  source: "IMSS valuation of the Invalidity and Life Insurance 2022, table V.8; client's aggregated data (base-year stocks) for pensioner deaths; TODO: source for the assumed values"
+
+# [v4] C4: 1973-law disability pensions (rules: scenarios/MEX/v4_tests/rules_MEX_v4.yaml). Incidence of the IMSS
+# valuation 2022, table V.6 (Mexico/Code 00014); with the v3 run it gives 13.6 thousand new pensions against 13,537 of
+# the IMSS in 2024. Disability pensioners die with the population table (no multiplier yet)
+disability_behaviour:
+  incidence_file: Defaults/disability/disability_incidence_MEX.csv
+
+finance:
+  imss_db:
+    valuation_discount_rate: 0.03
+    source: "TODO: source of the discount rate"
+  imss_dc:
+    gross_return: 0.05
+    asset_fee: 0.005               # yearly fee as a share of the account
+    annuity_discount_rate: 0.035   # real discount rate of the annuity factor
+    return_is_real: true
+    source: "TODO: source of the assumed return, the fee and the annuity discount rate"
+
+charts:
+  currency_label: pesos
+  scheme_labels: {imss_db: DB system, imss_dc: DC system}

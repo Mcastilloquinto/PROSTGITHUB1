@@ -1,0 +1,393 @@
+# TEST FILE - hypothetical rules to test the multi-pillar code of the engine on the Mexican synthetic base.
+# NOT MEXICAN LAW. Made from rules/MEX/rules.yaml: as the bands test, minimum on the first pillar, non-contributory pension paid to people with a pension below 1 UMA
+# Marola, 6 Dec 2026.
+spec_version: '1.0'
+country: MEX
+name: 'TEST multi-pillar (below): hypothetical rules on the Mexican base'
+currency: MXN
+sources:
+  lss_1973:
+    citation: 'Ley del Seguro Social 1973 (Ley 73), as summarised in the legend of db_parameters_MEX.xlsx (IMSS / ISSA 2023).
+      TODO: articles'
+  lss_1997:
+    citation: 'Ley del Seguro Social 1997 (Ley 97). TODO: articles'
+  reform_2020:
+    citation: '2020 reform of the Ley del Seguro Social (contribution rates, weeks of contribution, guaranteed pension). TODO:
+      articles'
+  test_rule:
+    citation: 'TEST: hypothetical rule to test the engine, not Mexican law'
+reference_amounts:
+  SM:
+    label: Minimum wage
+    period: daily
+    values:
+    - from: 2023
+      value: 207.44
+    - from: 2024
+      value: 248.93
+    - from: 2025
+      value: 278.8
+    - from: 2026
+      value: 315.04
+    - from: 2027
+      value: 333.9424
+    - from: 2028
+      value: 353.978944
+    - from: 2029
+      value: 375.21768064
+    - from: 2030
+      value: 397.7307414784
+    - from: 2031
+      value: 421.5945859671041
+    source: 'TODO: source of the series (values after the last observed year are projections)'
+  UMA:
+    label: Unidad de Medida y Actualización
+    period: daily
+    values:
+    - from: 2023
+      value: 103.74
+    - from: 2024
+      value: 108.57
+    - from: 2025
+      value: 113.14
+    - from: 2026
+      value: 117.31
+    - from: 2027
+      value: 120.38
+    - from: 2028
+      value: 124.59
+    - from: 2029
+      value: 128.95
+    - from: 2030
+      value: 133.46
+    - from: 2031
+      value: 138.13
+    source: 'TODO: source of the series (values after the last observed year are projections)'
+  MEX:
+    label: Mexican peso per day (unit of the daily amounts in the law)
+    period: daily
+    values:
+    - from: 2023
+      value: 1
+    - from: 2024
+      value: 1
+    - from: 2025
+      value: 1
+    - from: 2026
+      value: 1
+    - from: 2027
+      value: 1
+    - from: 2028
+      value: 1
+    - from: 2029
+      value: 1
+    - from: 2030
+      value: 1
+    - from: 2031
+      value: 1
+    source: 'TODO: source of the series (values after the last observed year are projections)'
+schemes:
+- id: imss_db
+  label: First pillar (test)
+  type: earnings_related_db
+  source: lss_1973
+  contribution_base:
+    floor:
+    - from: 2024
+      value:
+        amount: 0
+        unit: UMA
+    ceiling:
+    - from: 2024
+      value:
+        amount: 5
+        unit: UMA
+    after_last_step: minimum_pension_index
+    source: lss_1973
+  contributions:
+    employee:
+      rate: 0.04
+    employer:
+      rate: 0.06
+    source: test_rule
+  eligibility:
+    normal_age: 65
+    early_age: 60
+    min_service:
+      weeks: 500
+    mandatory_age: 75
+    source: lss_1973
+  reference_wage:
+    method: moving_average
+    years: 5
+    valorization:
+      prices: 1
+      real_wages: 1
+      anchor: 0
+    source: 'TODO: Ley 73 uses the average of the last 250 weeks; the engine uses a 5-year moving average'
+  accrual:
+    form: base_plus_increment
+    schedule:
+    - from: 2024
+      bands:
+      - up_to:
+          amount: 1
+          unit: UMA
+        base_rate: 0.8
+        increment_per_year: 0.00563
+        max_rate: 1
+      - up_to:
+          amount: 1.25
+          unit: UMA
+        base_rate: 0.7711
+        increment_per_year: 0.00814
+        max_rate: 1
+      - up_to:
+          amount: 1.5
+          unit: UMA
+        base_rate: 0.5818
+        increment_per_year: 0.01178
+        max_rate: 1
+      - up_to:
+          amount: 1.75
+          unit: UMA
+        base_rate: 0.4923
+        increment_per_year: 0.0143
+        max_rate: 1
+      - up_to:
+          amount: 2
+          unit: UMA
+        base_rate: 0.4267
+        increment_per_year: 0.01615
+        max_rate: 1
+      - up_to:
+          amount: 2.25
+          unit: UMA
+        base_rate: 0.3765
+        increment_per_year: 0.01756
+        max_rate: 1
+      - up_to:
+          amount: 2.5
+          unit: UMA
+        base_rate: 0.3368
+        increment_per_year: 0.01868
+        max_rate: 1
+      - up_to:
+          amount: 2.75
+          unit: UMA
+        base_rate: 0.3048
+        increment_per_year: 0.01958
+        max_rate: 1
+      - up_to:
+          amount: 3
+          unit: UMA
+        base_rate: 0.2783
+        increment_per_year: 0.02033
+        max_rate: 1
+      - up_to:
+          amount: 3.25
+          unit: UMA
+        base_rate: 0.256
+        increment_per_year: 0.02096
+        max_rate: 1
+      - up_to:
+          amount: 3.5
+          unit: UMA
+        base_rate: 0.237
+        increment_per_year: 0.02149
+        max_rate: 1
+      - up_to:
+          amount: 3.75
+          unit: UMA
+        base_rate: 0.2207
+        increment_per_year: 0.02195
+        max_rate: 1
+      - up_to:
+          amount: 4
+          unit: UMA
+        base_rate: 0.2065
+        increment_per_year: 0.02235
+        max_rate: 1
+      - up_to:
+          amount: 4.25
+          unit: UMA
+        base_rate: 0.1939
+        increment_per_year: 0.02271
+        max_rate: 1
+      - up_to:
+          amount: 4.5
+          unit: UMA
+        base_rate: 0.1829
+        increment_per_year: 0.02302
+        max_rate: 1
+      - up_to:
+          amount: 4.75
+          unit: UMA
+        base_rate: 0.173
+        increment_per_year: 0.0233
+        max_rate: 1
+      - up_to:
+          amount: 5
+          unit: UMA
+        base_rate: 0.1641
+        increment_per_year: 0.02355
+        max_rate: 1
+      - up_to:
+          amount: 5.25
+          unit: UMA
+        base_rate: 0.1561
+        increment_per_year: 0.02377
+        max_rate: 1
+      - up_to:
+          amount: 5.5
+          unit: UMA
+        base_rate: 0.1488
+        increment_per_year: 0.02398
+        max_rate: 1
+      - up_to:
+          amount: 5.75
+          unit: UMA
+        base_rate: 0.1422
+        increment_per_year: 0.02416
+        max_rate: 1
+      - up_to:
+          amount: 6
+          unit: UMA
+        base_rate: 0.1362
+        increment_per_year: 0.02433
+        max_rate: 1
+      - up_to:
+          amount: 999999
+          unit: UMA
+        base_rate: 0.13
+        increment_per_year: 0.0245
+        max_rate: 1
+    bands_after_last_step: wages
+    source: lss_1973
+  adjustments:
+    early:
+      method: linear
+      reduction_per_year: 0.05
+    late:
+      method: none
+    source: lss_1973
+  minimum_pension:
+    amount:
+      amount: 1.1106
+      unit: SM
+    after_last_step: wages
+    top_up_paid_by: government
+    source: lss_1973
+  indexation:
+    in_payment:
+      prices: 1
+      real_wages: 0
+      anchor: 0
+    first_indexation: year_after_award
+    minimum_pension_index:
+      prices: 1
+      real_wages: 1
+      anchor: 1
+    source: lss_1973
+  lump_sum:
+    enabled: false
+    source: lss_1973
+  survivors:
+    enabled: true
+    on_death_of:
+    - pensioner
+    - active_member
+    active_member_condition:
+      min_service:
+        weeks: 150
+      insured_within:
+        share_of_service: 0.25
+        min_months: 12
+      restored_after_return:
+      - inactive_over:
+          years: 3
+        new_service:
+          weeks: 26
+      - inactive_over:
+          years: 6
+        new_service:
+          weeks: 52
+    base:
+      for_pensioner: pension_in_payment
+      for_active_member: accrued_pension
+    family_cap: 1
+    classes:
+    - class: spouse
+      share: 0.9
+    - class: child
+      share: 0.2
+      share_if_no_parent: 0.3
+      end_age: 16
+      student_end_age: 25
+    - class: parent
+      share: 0.2
+      only_if_no:
+      - spouse
+      - child
+    starts:
+      after_pensioner_death: year_after_death
+      after_active_member_death: year_of_death
+    source: 'TODO: articles of the 1973 law (the shares are those of arts. 127-137 of the 1997 law, IMSS valuation 2022, Cuadro
+      1)'
+  disability:
+    enabled: false
+- id: imss_dc
+  label: Second pillar (test)
+  type: funded_dc
+  source: lss_1997
+  contribution_base:
+    ceiling:
+      amount: 25
+      unit: UMA
+    after_last_step: wages
+    source: test_rule
+    above: first_tier_ceiling
+  contributions:
+    employee:
+      rate: 0.05
+    employer:
+      rate: 0.05
+    source: test_rule
+  eligibility:
+    normal_age: 65
+    early_age: 60
+    min_service: 0
+    source: test_rule
+  funded_dc:
+    payout:
+      type: annuity
+      indexed: true
+      term: life_expectancy
+    source: test_rule
+- id: social_pension
+  label: Non-contributory pension (test)
+  type: basic
+  source: test_rule
+  eligibility:
+    normal_age: 65
+    min_service: 0
+    source: test_rule
+  basic:
+    amount:
+      amount: 0.5
+      unit: UMA
+    basis: universal
+    paid_to:
+      pension_below:
+        amount: 1
+        unit: UMA
+    after_last_step: prices
+    source: test_rule
+links:
+- type: second_tier
+  first: imss_db
+  second: imss_dc
+  split: by_wage_band
+  contributions: add_on
+  minimum_on: first_tier
+  source: test_rule

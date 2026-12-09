@@ -1,0 +1,78 @@
+# TEST VARIANT of the Mexico 0.1% golden scenario (user request, 18 Nov 2026): why many retire at 75.
+# Same as tests/golden/MEX_golden01.yaml except the retirement block. Not a golden; results in build/stage.
+# Fix B: rate table = hazards of the pensioner database by age and sex (Generic step 15); the rate at 65 for older ages.
+# Mexico - scenario of the 0.1% GOLDEN BASELINE (routine regression test; user decision of 17 Nov 2026).
+# Same settings as MEX_golden.yaml (1%, the link to the legacy engine); inputs built by make_MEX_0p1pct_inputs.do.
+# Mexico - baseline scenario: the settings of the golden baseline (master copy, 11 Nov 2026 reference).
+# Everything here is an assumption or a run setting, not a legal rule.
+
+scenario_version: "1.0"
+name: MEX_ret_B_table
+country: MEX
+rules: tests/golden/rules_MEX_golden.yaml      # frozen copy of the rules of the golden run (17 Nov 2026)
+description: "1% synthetic sample, 2025-2104; reproduces the Mexico reference run."
+
+run:
+  base_year: 2024
+  horizon: 80
+  seed: 2
+  sample_percent: 1            # ignored: the base data are pre-sampled
+  base_wage_factor: 1
+  outputs:
+    folder: ../Mexico/Outputs
+    person_year_file: false
+    charts: false
+    histograms: false
+    keep_zero_pensions: true
+
+data:
+  input_folder: "../Mexico/Inputs"     # G1; same files as the frozen golden inputs
+  affiliates: synthetic_affiliates_MEX_0p1pct_sample_annualized.dta   # relative to input_folder
+  pensioners: synthetic_pensioners_MEX_0p1pct_sample.dta
+  population: Defaults/population/population_MEX.csv
+  mortality: Defaults/mortality/mortality_MEX.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MEX.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MEX_10_SYNTHETIC_DATA_10pct.csv
+  working_age: {min: 15, max: 64}
+
+macro:
+  # built from wage_growth_MEX.csv (tools/make_macro_file.py)
+  macro_file: macro_assumptions_MEX.csv
+  gdp_shares: false
+
+labour_market:
+  mode: open
+  assumptions_file: labor_market_assumptions.csv
+  job_entry_model: Defaults/transitions/job_entry_model_MEX_10_ANNUAL_DATA_VERY_LOW.ster
+  job_exit_model: Defaults/transitions/job_exit_model_MEX_10_ANNUAL_DATA_VERY_LOW.ster
+  pension_pull: false
+  source: "Pre-processing step 04; targets: TODO"
+
+retirement:
+  behaviour: rate_table
+  rate_table: Defaults/retirement/retirement_rates_MEX_pensioner_db.csv
+  anchor: {enabled: false, share_of_eligible: 0.125}
+  leave_if_no_hope_of_pension: true
+  source: "Pre-processing steps 07-08"
+
+wages:
+  lifecycle_model: "Defaults/lifecycle wages/lifecycle_wages_MEX_cage.ster"
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: "Defaults/lifecycle wages/entrant_wages_MEX.csv"
+  source: "Pre-processing step 05"
+
+finance:
+  imss_db:
+    valuation_discount_rate: 0.03
+    source: "TODO: source of the discount rate"
+  imss_dc:
+    gross_return: 0.05
+    asset_fee: 0.005               # yearly fee as a share of the account
+    annuity_discount_rate: 0.035   # real discount rate of the annuity factor
+    return_is_real: true
+    source: "TODO: source of the assumed return, the fee and the annuity discount rate"
+
+charts:
+  currency_label: pesos
+  scheme_labels: {imss_db: DB system, imss_dc: DC system}

@@ -1,0 +1,91 @@
+# Wage plan W3 check (19 Nov 2026): scenarios/MOZ/baseline.yaml with the old wage rule (life-cycle regression).
+# Mozambique - baseline scenario (working scenario; the regression test uses tests/golden/MOZ_golden.yaml).
+# Everything here is an assumption or a run setting, not a legal rule.
+# Values are those of the engine header as frozen on 16 Nov 2026.
+
+scenario_version: "1.0"
+name: MOZ_old_wages
+country: MOZ
+rules: rules/MOZ/rules.yaml
+description: "10% synthetic sample, 2025-2100; settings of the working Mozambique script (16 Nov 2026)."
+
+run:
+  base_year: 2024
+  horizon: 76
+  seed: 2
+  sample_percent: 1            # ignored: the base data are pre-sampled (weights imply 10%)
+  base_wage_factor: 1
+  outputs:
+    folder: build/runs
+    person_year_file: false    # export exists but needs more than 20 GB at this size
+    charts: false
+    histograms: false
+    keep_zero_pensions: false
+
+data:
+  input_folder: "../Mozambique/Inputs"
+  affiliates: synthetic_affiliates_MOZ_10pct_sample_annualized.dta
+  pensioners: synthetic_pensioners_MOZ_10pct_sample.dta
+  population: Defaults/population/population_MOZ.csv
+  mortality: Defaults/mortality/mortality_MOZ.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MOZ.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MOZ_10_SYNTHETIC_DATA_10pct.csv
+  working_age: {min: 15, max: 64}
+
+macro:
+  # One file: iso3, year, cpi, real_wage_growth, gdp_real_growth, gdp_lcu_billions, anchor (percent a year;
+  # GDP in billions, current prices). Nominal wage growth = (1 + cpi) x (1 + real_wage_growth) - 1, computed
+  # by the engine. Each run saves what it used as <outputs>/1_PROSTv2-<name>-Macro-assumptions.csv.
+  macro_file: macro_assumptions_MOZ.csv
+  gdp_shares: true
+
+labour_market:
+  mode: closed_workforce
+  workforce_file: workforce_assumptions_MOZ.csv
+  pension_pull: false
+  source: "TODO: source of the workforce path"
+
+retirement:
+  behaviour: rate_table
+  rate_table: Defaults/retirement/retirement_rates_MOZ.csv
+  anchor: {enabled: false, share_of_eligible: 0.125}
+  leave_if_no_hope_of_pension: false
+  source: "INPS retirement rates; TODO: document"
+
+wages:
+  # One decile within sex and age for life, the same rule in every country (docs/wage_decile_plan.md,
+  # user decisions of 19 Nov 2026); lifecycle_model below is no longer read
+  lifecycle_model: "Defaults/lifecycle wages/lifecycle_wages_MOZ_cage.ster"
+  max_reliable_age: 65          # C1 (user, 18 Nov 2026): the retirement age (golden scenario keeps 60)
+  pool_ages_from: 65
+  entrant_wages_file: "Defaults/lifecycle wages/entrant_wages_MOZ.csv"
+  source: "Pre-processing step 05"
+
+survivor_behaviour:
+  estimates_file: Defaults/survivors/survivor_parameters_MOZ.csv   # claim rate, multi-survivor share (step 09)
+  claim_rate: null             # null = use the estimate
+  multi_survivor_share: null
+  records_per_family: 1
+  children_per_family: 2
+  spouse_age_gap: 5
+  student_share: 0
+  source: "Pre-processing step 09; family structure: TODO"
+
+job_categories:
+  enabled: true
+  shares_file: Defaults/careers/job_category_shares_decile_MOZ.csv
+  source: "Pre-processing step 10 (Ministry file, April 2025)"
+
+finance:
+  civil_db:
+    employer_rate_paid:
+      - {from: 2024, value: 0.014}
+      - {from: 2025, value: 0.038}
+      - {from: 2026, value: 0.03}
+    admin_cost_share: 0.02
+    valuation_discount_rate: 0.035
+    source: "TODO: source of the rates actually paid, administration cost and discount rate"
+
+charts:
+  currency_label: MZN
+  scheme_labels: {civil_db: DB system}

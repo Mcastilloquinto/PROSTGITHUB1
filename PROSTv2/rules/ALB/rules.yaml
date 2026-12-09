@@ -1,0 +1,286 @@
+# Albania - compulsory social insurance scheme (Social Insurance Institute, SII), pension branch
+# Stage 2 of the Albanian plan (18 Nov 2026). Base year 2022.
+# Conventions: rates are fractions; ages and service in years ("m/12" = m months); money per month.
+# Left out for now (user decisions of 18 Nov 2026): the social pension as a benefit, the supplementary
+# schemes. Disability pensions added on 19 Nov 2026 (stage D1). Open points: docs/open_questions_albania.md.
+
+spec_version: "1.0"
+country: ALB
+name: Albania social insurance pension scheme
+currency: ALL
+
+sources:
+  law_7703:
+    citation: "Law No. 7703 of 11 May 1993 on social insurance, as amended (in particular by Law No. 104/2014)"
+  law_10070:
+    citation: "Law No. 10070 of 5 February 2009 (contribution rates by branch)"
+  sii_workbook:
+    citation: "SII, 'Aggregate Data_Pensioners & pension levels, formulas & taxation_23.05.2023.xlsx', sheets '3. benefit formula rules' and '%contribution'"
+    note: "Source of truth for the rules and the control totals (user, 18 Nov 2026)"
+  rules_note:
+    citation: "Albania Pension System_Rules.docx (World Bank team note)"
+  user_2026_11_18:
+    citation: "Decisions of the user, 18 Nov 2026 (docs/open_questions_albania.md, Part 2)"
+  user_2026_11_18_b:
+    citation: "Information given by the user in the second round of answers, 18 Nov 2026: contribution ceilings 2020-2026; Law 7703 Art. 31/1 and 32(4) on the minimum and the reduced pension (docs/open_questions_albania.md, Part 2)"
+  user_2026_11_19:
+    citation: "Disability rules given by the user, 19 Nov 2026: Law No. 7703/1993, Chapter III, Arts. 35-39/1, as amended by Laws No. 104/2014 and 111/2016 (docs/disability_proposal.md)"
+  user_2026_11_18_c:
+    citation: "Information given by the user in the third round of answers, 18 Nov 2026: core mandatory pension spending (old age, disability, survivors) 2021-2024; mothers of six or more children, all older than 8, may retire at 55 with 30 years of insurance (docs/open_questions_albania.md, AN21, AN22)"
+
+reference_amounts:
+  MW:
+    label: Minimum wage
+    period: monthly
+    values:
+      - {from: 2022, value: 32000}
+      - {from: 2023, value: 38500}     # 34,000 to March, 40,000 from April: average of the twelve months
+      - {from: 2024, value: 40000}
+      - {from: 2026, value: 50000}
+    after_last_step: wages
+    source: user_2026_11_18_b
+    # Values after 2022 are derived from the ceilings given by the user (ceiling = 4.4104 x minimum wage
+    # to 2025; +10,000 in 2026): AN16.
+    # Not used by a threshold yet: the base of the self-employed (stage 4) will be written in it.
+  SP:
+    label: Social pension
+    period: monthly
+    values:
+      - {from: 2022, value: 8588}
+    after_last_step: prices
+    source: rules_note
+
+schemes:
+  - id: sii_db
+    label: SII pension scheme
+    type: earnings_related_db
+    source: law_7703
+
+    payment:
+      periods_per_year: 12
+      source: "TODO: source"
+
+    contribution_base:
+      # Ceiling: 114,671 in 2020, 132,313 in 2021, 141,133 in 2022, 149,954 from January and 176,416 from
+      # April 2023, 186,416 in 2026. To 2025 it moved at the rate of the minimum wage; from 2026 it rises by
+      # the same amount as the minimum wage. 2023 is the average of the twelve months (AN16).
+      floor:                                   # the minimum wage
+        - {from: 2022, value: {amount: 32000, unit: ALL}}
+        - {from: 2023, value: {amount: 38500, unit: ALL}}
+        - {from: 2024, value: {amount: 40000, unit: ALL}}
+        - {from: 2026, value: {amount: 50000, unit: ALL}}
+      ceiling:
+        - {from: 2022, value: {amount: 141133, unit: ALL}}
+        - {from: 2023, value: {amount: 169800.5, unit: ALL}}
+        - {from: 2024, value: {amount: 176416, unit: ALL}}
+        - {from: 2026, value: {amount: 186416, unit: ALL}}
+      after_last_step: wages
+      ceiling_after_last_step: same_amount_as_floor
+      source: user_2026_11_18_b
+
+    contributions:
+      employee: {rate: 0.0881}                 # pension branch: 21.6% of a social insurance rate of 24.5%
+      employer: {rate: 0.1279}
+      source: law_10070
+
+    eligibility:
+      # SII table of ages and insurance periods, categories II and III (equal from 2014). Category I
+      # (lower ages until 2023 for men, 2032 for women) is not identifiable in the data: AN3.
+      normal_age:
+        male:        # 65; one month more each year from 2033, 67 in 2056
+          - {from: 2022, value: 65}
+          - {from: 2033, value: "781/12"}
+          - {from: 2034, value: "782/12"}
+          - {from: 2035, value: "783/12"}
+          - {from: 2036, value: "784/12"}
+          - {from: 2037, value: "785/12"}
+          - {from: 2038, value: "786/12"}
+          - {from: 2039, value: "787/12"}
+          - {from: 2040, value: "788/12"}
+          - {from: 2041, value: "789/12"}
+          - {from: 2042, value: "790/12"}
+          - {from: 2043, value: "791/12"}
+          - {from: 2044, value: 66}
+          - {from: 2045, value: "793/12"}
+          - {from: 2046, value: "794/12"}
+          - {from: 2047, value: "795/12"}
+          - {from: 2048, value: "796/12"}
+          - {from: 2049, value: "797/12"}
+          - {from: 2050, value: "798/12"}
+          - {from: 2051, value: "799/12"}
+          - {from: 2052, value: "800/12"}
+          - {from: 2053, value: "801/12"}
+          - {from: 2054, value: "802/12"}
+          - {from: 2055, value: "803/12"}
+          - {from: 2056, value: 67}
+        female:      # 61 years 4 months in 2022; two months more each year, 67 in 2056
+          - {from: 2022, value: "736/12"}
+          - {from: 2023, value: "738/12"}
+          - {from: 2024, value: "740/12"}
+          - {from: 2025, value: "742/12"}
+          - {from: 2026, value: 62}
+          - {from: 2027, value: "746/12"}
+          - {from: 2028, value: "748/12"}
+          - {from: 2029, value: "750/12"}
+          - {from: 2030, value: "752/12"}
+          - {from: 2031, value: "754/12"}
+          - {from: 2032, value: 63}
+          - {from: 2033, value: "758/12"}
+          - {from: 2034, value: "760/12"}
+          - {from: 2035, value: "762/12"}
+          - {from: 2036, value: "764/12"}
+          - {from: 2037, value: "766/12"}
+          - {from: 2038, value: 64}
+          - {from: 2039, value: "770/12"}
+          - {from: 2040, value: "772/12"}
+          - {from: 2041, value: "774/12"}
+          - {from: 2042, value: "776/12"}
+          - {from: 2043, value: "778/12"}
+          - {from: 2044, value: 65}
+          - {from: 2045, value: "782/12"}
+          - {from: 2046, value: "784/12"}
+          - {from: 2047, value: "786/12"}
+          - {from: 2048, value: "788/12"}
+          - {from: 2049, value: "790/12"}
+          - {from: 2050, value: 66}
+          - {from: 2051, value: "794/12"}
+          - {from: 2052, value: "796/12"}
+          - {from: 2053, value: "798/12"}
+          - {from: 2054, value: "800/12"}
+          - {from: 2055, value: "802/12"}
+          - {from: 2056, value: 67}
+      min_service: 15
+      groups:
+        - id: 1
+          label: Mothers with six or more children raised past the age of 8
+          source: law_7703
+      early_routes:
+        - id: long_service
+          label: Reduced pension up to three years before the age, with a full insurance period
+          from_age: {years_before_normal: 3}
+          min_service:          # "35-40 years of insurance": read as the insurance period of the SII table (AN11)
+            - {from: 2022, value: {months: 452}}
+            - {from: 2023, value: 38}
+            - {from: 2024, value: {months: 460}}
+            - {from: 2025, value: {months: 464}}
+            - {from: 2026, value: 39}
+            - {from: 2027, value: {months: 472}}
+            - {from: 2028, value: {months: 476}}
+            - {from: 2029, value: {months: 480}}
+          reduction: {per_month: 0.006}
+          source: sii_workbook
+        - id: mothers_many_children
+          label: Mothers of six or more children, all older than 8 (Article 93)
+          from_age: {age: 55}
+          min_service: 30
+          reduction: none                    # the user's description (AN22) gives no reduction
+          applies_to: {sex: female, group: 1}
+          source: user_2026_11_18_c
+      source: sii_workbook
+
+    reference_wage:
+      method: lifetime_average           # sum of contributory wages divided by the insurance period
+      valorization: {prices: 1, real_wages: 1, anchor: 0}   # growth of the average contribution = of the average contributory wage
+      source: sii_workbook
+      # Wages before 1994 use reference wages set by decree: they are inside the base-year reference wage.
+
+    accrual:
+      form: linear
+      rate_per_year: 0.01                # increment: 1% of the assessment base per year of insurance
+      max_rate: null
+      flat_component:                    # basic amount: social pension x insurance period / period of Article 92
+        amount: {amount: 1, unit: SP}
+        after_last_step: prices
+        pro_rata: true
+        full_after: &art92_period          # full insurance period of Article 92 (also the waiver of the disability block)
+          - {from: 2022, value: {months: 452}}
+          - {from: 2023, value: 38}
+          - {from: 2024, value: {months: 460}}
+          - {from: 2025, value: {months: 464}}
+          - {from: 2026, value: 39}
+          - {from: 2027, value: {months: 472}}
+          - {from: 2028, value: {months: 476}}
+          - {from: 2029, value: {months: 480}}
+        cap: null                        # not capped: above the social pension when the insurance period is longer (user, AR1)
+        source: sii_workbook
+      source: sii_workbook
+
+    adjustments:
+      early: {method: linear, reduction_per_year: 0.072}    # 0.6% a month, permanent
+      late: {method: linear, increment_per_year: 0.06}      # 0.5% a month
+      source: sii_workbook
+
+    minimum_pension:
+      amount: {amount: 1, unit: SP}      # no contributory old-age pension below the social pension
+      after_last_step: prices
+      top_up_paid_by: scheme
+      applied: before_early_reduction    # Art. 32(4) sets the floor inside the full pension; Art. 31/1 then deducts 0.6% a month
+      source: user_2026_11_18_b
+
+    indexation:
+      in_payment: {prices: 1, real_wages: 0, anchor: 0}
+      first_indexation: year_after_award
+      minimum_pension_index: {prices: 1, real_wages: 0, anchor: 0}
+      decided_rates:
+        # AN21 (user data of 18 Nov 2026: core pension spending 121,441 / 126,807 / 138,465 / 152,908 million ALL in
+        # 2021-2024). The base-year pensions x 12 give 134,316 million, and the 2023 spending is that level held all
+        # year (run alb2 without the 8.6%: about 138,600). The 8.6% decided for 2023 therefore first raises the
+        # spending of 2024 (2024/2023: +10.4%). Annual model: no increase in 2023, the 8.6% in 2024, prices from 2025.
+        - {year: 2023, rate: 0.0, source: user_2026_11_18_c}
+        - {year: 2024, rate: 0.086, source: rules_note}     # the 9.5% of 2022 is already in the pensions of the base year
+      source: sii_workbook
+
+    lump_sum:
+      enabled: false
+      source: "TODO: source"
+
+    survivors:
+      # Rules given by the user on 18 Nov 2026. Not yet expressible (survivor stage): the widower's age of 60,
+      # the pension while caring for a child under 8, 50% for a single orphan, the 50% ceiling on the children.
+      enabled: true
+      on_death_of: [pensioner, active_member]
+      active_member_condition: scheme_min_service
+      base: {for_pensioner: pension_in_payment, for_active_member: accrued_pension}
+      family_cap: 1
+      classes:
+        - class: spouse
+          share: 0.5
+          life_pension_from_age: 55
+        - class: child
+          share: 0.25
+          end_age: 18
+          student_end_age: 25
+        - class: parent
+          share: 0.25
+      death_grant: {months: 0}
+      source: user_2026_11_18
+
+    disability:
+      # Law 7703, Chapter III, Arts. 35-39/1 as amended by Laws 104/2014 and 111/2016 (user, 19 Nov 2026).
+      # Non-occupational disability only (work injuries: Chapter V, not modelled). Kept for life (user decision
+      # of 19 Nov 2026): Art. 35(3) lets a disability pensioner opt for the old-age pension at the normal age
+      # when it is higher; not modelled (the old-age amount would rest on the same service).
+      enabled: true
+      condition:
+        min_service:
+          share_of_years_since_age: {share: 0.75, age: 20}   # 3/4 of the years from 20 to the age at onset (Art. 35(2))
+        below_age: {age: 20, min_service: {months: 12}}
+        recent_contributions: {min_service: {months: 12}, within_years: 5}
+        recent_waived_with_service: *art92_period           # full insurance period of Art. 92
+      degrees:
+        full: {share: 1}                                     # Art. 36: the old-age formula (Art. 32)
+        partial: {share: 0.5, requires_condition: true}      # Art. 37
+      when_condition_not_met: {method: pro_rata_service, min_service: {months: 12}}   # Art. 37/1, reduced pension (full disability)
+      base: accrued_pension
+      minimum:
+        share: 0.75
+        of: contribution_floor
+        net_of_contributions: 0.112          # net = gross less 11.2% social security contributions (user, 19 Nov 2026, AN23)
+        note: "Art. 36: at least 75% of the NET minimum wage; the contribution floor is the gross minimum wage"
+      care_supplement:
+        share_of_last_wage: 0.15
+        net_of_contributions: 0.112          # net = gross less 11.2% (AN23)
+        note: "Art. 38: 15% of the net assessed wage of the last year before onset"
+      child_supplement: {share_per_child: 0.05, max_share: 0.20, end_age: 15, student_end_age: 25}   # Art. 39; not simulated
+      at_normal_age: keep
+      source: user_2026_11_19

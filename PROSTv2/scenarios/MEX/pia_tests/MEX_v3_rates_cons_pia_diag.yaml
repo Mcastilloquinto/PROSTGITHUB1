@@ -1,0 +1,123 @@
+# Mexico - as MEX_v2_rates_cons_pia_diag (retirement table B', conservation of rights for the 1973-law old-age pension,
+# old-age DB pensioners taken out of the affiliate file with share 1), with the v3 base-year file of affiliates
+# (Marola, 7 Dec 2026): the contributors of the base year are counted in December, the month of the client's
+# aggregates and of the IMSS figure (Mexico/Code 00009-00011 with the reference month 12). The v2 file gave the
+# December count to the persons who contributed in any month of the year and counted as non-contributors only the
+# persons with no contribution in the whole year: 44.7 million affiliates and 18.1 million contributors on average,
+# against about 54.6 million and 22.3 million with the v3 file (IMSS: 22.2 million jobs at December 2024).
+# Compare with MEX_v2_rates_cons_pia_diag: the difference comes from the base-year file of affiliates only.
+# The tables are written as 1_PROSTv2-MEX_v3_rates_cons_pia_diag-*.csv in the outputs folder, with
+# 1_PROSTv2-MEX_v3_rates_cons_pia_diag-Base-pensioners-in-affiliate-file.csv (removed people by age and sex).
+
+scenario_version: "1.0"
+name: MEX_v3_rates_cons_pia_diag
+country: MEX
+rules: scenarios/MEX/conservation_tests/rules_MEX_conservation.yaml
+description: "1% synthetic sample v3 (affiliates from the microdata, contributors counted in December), retirement rate table B', conservation of rights, pensioners taken out of the affiliate file, 2025-2104."
+
+run:
+  base_year: 2024
+  horizon: 80
+  seed: 2
+  sample_percent: 1            # ignored: the base data are pre-sampled
+  base_wage_factor: 1
+  outputs:
+    folder: ../Mexico/Outputs     # G1 (18 Nov 2026): Mexican outputs in World Bank\Mexico
+    person_year_file: false
+    charts: false
+    histograms: false
+    keep_zero_pensions: true
+    diagnostics: true           # intermediate tables Diag-*.csv
+
+data:
+  input_folder: "../Mexico/Inputs"   # G1: copies of the Mexican inputs (from Mozambique\Input and PROSTv2\inputs\MEX)
+  affiliates: synthetic_affiliates_1pct_sample_v3_annualized.dta   # Mexico/Code 00009-00011 with the reference month 12 (7 Dec 2026)
+  pensioners: synthetic_pensioners_1pct_sample.dta
+  population: Defaults/population/population_MEX.csv
+  mortality: Defaults/mortality/mortality_MEX.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MEX.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MEX_10_SYNTHETIC_DATA_10pct.csv
+  working_age: {min: 15, max: 64}
+  pensioners_in_affiliate_file:      # [Marola, 7 Dec 2026] off when absent
+    share: 1                         # all the old-age DB pensioners are assumed to be still in the affiliate file
+
+macro:
+  # built from wage_growth_MEX.csv (tools/make_macro_file.py)
+  macro_file: macro_assumptions_MEX.csv
+  gdp_shares: false
+
+labour_market:
+  mode: open
+  assumptions_file: labor_market_assumptions.csv
+  job_entry_model: Defaults/transitions/job_entry_model_MEX_10_LIFETIME_DECILE.ster   # Mexico\Code\00004 (lifetime decile; 19 Nov 2026)
+  job_exit_model: Defaults/transitions/job_exit_model_MEX_10_LIFETIME_DECILE.ster   # Mexico\Code\00004 (lifetime decile; 19 Nov 2026)
+  pension_pull: false
+  # H1 (user decision of 19 Nov 2026): the employment target moves from the base-file rate (0.315 with the first file;
+  # about 0.41 with the v3 file) to the file's 0.453 in a straight line over five years, instead of jumping in the
+  # first projection year
+  target_ramp: {from: base_year, years: 5}
+  source: "Pre-processing step 04; targets: TODO"
+
+retirement:
+  behaviour: rate_table            # table B' (6 Dec 2026); baseline_v2_diag uses the model
+  rate_table: Defaults/retirement/retirement_rates_MEX_pension_start_dates.csv   # Mexico/Code 00012 (or 00001)
+  # Correction 4 of Marola (user decision of 24 Nov 2026): the model is estimated with the engine's eligibility rule
+  # (500 weeks, service before 1997 imputed as in the base year): Mexico\Code\00006-00007. Was ..._AGE_ONLY.ster
+  model: Defaults/transitions/retirement_model_MEX_ANNUAL_DATA_VERY_LOW_AGE_ONLY_C4.ster
+  model_age_range: {min: 60}       # no max: the model is used at every age (user decision of 19 Nov 2026; was capped at 65)
+  # Table option (B', user decision of 19 Nov 2026): behaviour: rate_table with
+  #   rate_table: Defaults/retirement/retirement_rates_MEX_pension_start_dates.csv   (Mexico\Code\00001)
+  # rates by years from the normal retirement age, from the exact start dates of the 1973-law pensions
+  anchor: {enabled: false, share_of_eligible: 0.125}
+  leave_if_no_hope_of_pension: true
+  source: "Pre-processing steps 07-08"
+
+wages:
+  # One decile within sex and age for life, the same rule in every country (docs/wage_decile_plan.md,
+  # user decisions of 19 Nov 2026); lifecycle_model below is no longer read
+  growth_method: lifetime_decile_steps
+  # Steps from the base-year wages at each age, as for Mozambique and Albania (user decision of 19 Nov 2026,
+  # after the panel steps of Mexico\Code\00002 flattened the age profile: docs/wage_decile_plan.md, section 7)
+  step_table: "Defaults/lifecycle wages/wage_steps_MEX_cross.csv"   # Mexico\Code\00003 (base-year wages)
+  lifecycle_model: "Defaults/lifecycle wages/lifecycle_wages_MEX_cage.ster"
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: "Defaults/lifecycle wages/entrant_wages_MEX.csv"
+  source: "Pre-processing step 05"
+
+survivor_behaviour:
+  # Deaths in service: from table V.8 of the IMSS valuation 2022 (tools/calibrate_survivor_settings_MEX.py,
+  # docs/mexico_survivor_calibration.md): 0.67 spouses, 0.94 orphans and 0.20 parents per death.
+  claim_rate: 0.6702
+  multi_survivor_share: 0.7
+  records_per_family: 3            # a spouse and two child records
+  children_per_family: 2           # assumed
+  orphan_only_share: 0             # assumed: the table does not separate orphans without a parent
+  parents_only_rate: 0.1995
+  parents_per_family: 1            # assumed
+  parent_age_gap: 25               # assumed
+  spouse_age_gap: 5                # assumed
+  student_share: 0.33
+  # Deaths in service at 50 or older (user decision of 17 Nov 2026): a spouse, or parents, but no children under 16.
+  # Parents: those aged 72 and over in table V.8 (a parent is taken to be at least 22 years older than the deceased).
+  older_deaths: {from_age: 50, multi_survivor_share: 0, orphan_only_share: 0, parents_only_rate: 0.0271}
+  # Deaths of old-age pensioners: a spouse only, with probability 0.43 = DB widow(er) pensions that end in a year
+  # (53,900 of 1.11 million) per death of a DB old-age pensioner (126,100), from the client's aggregated stocks
+  # of the base year (tools/one_off/survivors_pensioner_claim_rate.py). Approximate: stationary stock assumed.
+  pensioner_deaths: {claim_rate: 0.43, multi_survivor_share: 0, orphan_only_share: 0, parents_only_rate: 0}
+  source: "IMSS valuation of the Invalidity and Life Insurance 2022, table V.8; client's aggregated data (base-year stocks) for pensioner deaths; TODO: source for the assumed values"
+
+finance:
+  imss_db:
+    valuation_discount_rate: 0.03
+    source: "TODO: source of the discount rate"
+  imss_dc:
+    gross_return: 0.05
+    asset_fee: 0.005               # yearly fee as a share of the account
+    annuity_discount_rate: 0.035   # real discount rate of the annuity factor
+    return_is_real: true
+    source: "TODO: source of the assumed return, the fee and the annuity discount rate"
+
+charts:
+  currency_label: pesos
+  scheme_labels: {imss_db: DB system, imss_dc: DC system}

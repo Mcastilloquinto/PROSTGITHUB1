@@ -1,0 +1,101 @@
+# GOLDEN scenario, Albania 1% (re-based on 19 Nov 2026 on the working baseline scenarios/ALB/baseline.yaml, user decision).
+# Inputs frozen in tests/golden/inputs by freeze_inputs.py; rules frozen in the copy above. Changed only with
+# the user's approval; the golden outputs change only through update_golden.py.
+# Albania - baseline scenario, first version (stage 3 of the Albanian plan, 18 Nov 2026).
+# Everything here is an assumption or a run setting, not a legal rule (rules: rules/ALB/rules.yaml).
+# Inputs are built by the scripts in Albania\Code (00000-00008); see docs/albania_data.md.
+
+scenario_version: "1.0"
+name: ALB_golden
+country: ALB
+rules: tests/golden/rules_ALB_golden.yaml
+description: "1% synthetic sample, 2023-2100; first Albanian run."
+
+run:
+  base_year: 2022
+  horizon: 78
+  seed: 2022
+  sample_percent: 1            # ignored: the base data are pre-sampled (weight 100)
+  base_wage_factor: 1
+  outputs:
+    folder: build/runs
+    person_year_file: false
+    charts: false
+    histograms: false
+    keep_zero_pensions: false
+
+data:
+  input_folder: "tests/golden/inputs/ALB"      # frozen copies (freeze_inputs.py)
+  affiliates: synthetic_affiliates_ALB_1pct_annualized.dta        # 00004
+  pensioners: synthetic_pensioners_ALB_1pct.dta                   # 00005
+  population: Defaults/population/population_ALB.csv              # 00003: PROST 15 (census base)
+  mortality: Defaults/mortality/mortality_ALB.csv                 # 00003: PROST 15
+  life_expectancy: Defaults/life-expectancy/life_expectancy_ALB.csv
+  affiliation_rates: Defaults/affiliation/affiliation_ALB.csv     # 00004
+  working_age: {min: 15, max: 64}
+
+macro:
+  macro_file: macro_assumptions_ALB.csv                           # 00003
+  gdp_shares: true
+
+labour_market:
+  mode: open
+  assumptions_file: labor_market_assumptions_ALB.csv              # 00004: 2022 share of months contributed, held
+  job_entry_model: Defaults/transitions/job_entry_model_ALB_LIFETIME_DECILE.ster  # 00014 (lifetime wage decile from 00013; 19 Nov 2026)
+  job_exit_model: Defaults/transitions/job_exit_model_ALB_LIFETIME_DECILE.ster
+  pension_pull: false
+  source: "Albania\\Code\\00006 (pensioner contribution histories); target: base-year share, held"
+
+retirement:
+  behaviour: rate_table
+  rate_table: Defaults/retirement/retirement_rates_ALB.csv        # 00008: awards 2016-2022
+  anchor: {enabled: false, share_of_eligible: 0.125}
+  leave_if_no_hope_of_pension: true
+  max_eligibility_age: 75
+  source: "Albania\\Code\\00008 (old-age awards 2016-2022)"
+
+wages:
+  # One decile within sex and age for life, the same rule in every country (docs/wage_decile_plan.md,
+  # user decisions of 19 Nov 2026); lifecycle_model below is no longer read
+  growth_method: lifetime_decile_steps
+  step_table: "Defaults/lifecycle wages/wage_steps_ALB.csv"   # Albania\Code\00012 (base-year wages)
+  lifecycle_model: "Defaults/lifecycle wages/lifecycle_wages_ALB_cage.ster"     # 00007
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: "Defaults/lifecycle wages/entrant_wages_ALB.csv"
+  source: "Albania\\Code\\00007 (June 2022 wages)"
+
+disability_behaviour:
+  # Stage D1 (19 Nov 2026): awards 2016-2022 of the disability file / covered affiliates of 2022, by sex and
+  # five-year age group; shares partial 1.2% / 0.8%, with care 1.0% / 0.4% (men / women).
+  incidence_file: Defaults/disability/disability_incidence_ALB.csv
+  mortality_multiplier: 1          # no data on the deaths of disability pensioners: population mortality (AN24)
+  source: "Albania\\Code\\00011 (SII disability file, base-year affiliates)"
+
+survivor_behaviour:
+  estimates_file: Defaults/survivors/survivor_parameters_ALB.csv  # 00008: claim rate 5.8%, multi share 18%
+  claim_rate: null
+  multi_survivor_share: null
+  # One record for the spouse and one for each child, as for Mexico (user decision of 19 Nov 2026: the same survivor
+  # structure in every country). Each child's pension ends at the end age of the rules and the spouse's share then
+  # returns to that of a spouse alone; the claim rate stays a rate of families per death (one row per family in the data).
+  records_per_family: 3          # a spouse and two child records (children_per_family: 2)
+  children_per_family: 2
+  spouse_age_gap: 4            # TODO: source (not in the files)
+  student_share: 0
+  orphan_only_share: 0.3077    # 00008: share of survivor awards 2016-2022 paid to children only
+  source: "Albania\\Code\\00008; family structure: TODO"
+
+job_categories:
+  enabled: false
+  source: "Contributor categories are stage 4 (A5)"
+
+finance:
+  sii_db:
+    admin_cost_share: 0
+    valuation_discount_rate: 0.035
+    source: "TODO: source of the administration cost and discount rate"
+
+charts:
+  currency_label: ALL
+  scheme_labels: {sii_db: SII pension scheme}

@@ -1,0 +1,321 @@
+name,unit,meaning,meaning_from,type,created_in,outputs
+admin_costs,LCU a year,Administration costs (admin_share x revenue),notes,double,report/financing.do:43,financing
+admin_costs_pct_gdp,percent of GDP,Administration costs,notes,,input data or reporting step,financing
+admin_share,fraction,Administration costs as a share of contribution revenue (scenario),notes,,input data or reporting step,financing
+affiliate_id,,Row number in the ANEXO A file (the file has no ID),label,,input data or reporting step,pensions
+affiliates,,Number of affilates,code comment,float,setup/baseyear_affiliates.do:380,affiliates (final year)
+age,years,Age in the year,notes,,input data or reporting step,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns
+age_at_earliest,,TODO: describe,,byte,sim/retirement.do:75,
+age_at_normal,,TODO: describe,,byte,sim/retirement.do:79,
+age_at_retirement,,TODO: describe,,,input data or reporting step,pensions
+age_died,years,Age at death of the pensioner,notes,float,setup/baseyear_pensioners.do:72,pensions
+age_gap,,Years until eligible for pension (on basis of age),code comment,float,setup/baseyear_affiliates.do:202,affiliates (final year)
+age_grp,years,Lower bound of the five-year age group (width set in engine/constants.do),notes,float,programs/prost_survivors.do:132,affiliates (final year); pensions; pensioner yearly totals; pensioner yearly breakdowns
+age_grp_capped,,"Age grouping, capped for older workers (where data is thin)",code comment,float,setup/baseyear_affiliates.do:232,affiliates (final year)
+age_m,,Topcode age at higher level of reliable support in lifecycle model,code comment,float,setup/baseyear_affiliates.do:342,affiliates (final year)
+age_merge,,For merging to transitions database (that has 3 groups in it),code comment,float,setup/baseyear_affiliates.do:218,affiliates (final year)
+age_retired,,Record the age and wage at retirement,code comment,float,sim/retirees_to_pensioners.do:32,pensions
+age_saved,,TODO: describe,,double,sim/retirement.do:73,
+age_sum,,TODO: describe,,double,report/affiliate_inyear.do:166,
+average_wage,LCU a month,Average wage of all contributors in the year (denominator of income_adequacy),notes,float,report/pensioner_inyear.do:146,affiliates (final year); pensions; pensioner yearly totals; pensioner yearly breakdowns
+avg_age,years,Average age (weighted),notes,float,report/affiliate_inyear.do:214,affiliate yearly totals
+avg_db_covered_wage,,TODO: describe,,,input data or reporting step,affiliates (final year)
+avg_dc_covered_wage,,TODO: describe,,,input data or reporting step,affiliates (final year)
+avg_pension,LCU a month,Average pension in payment (weighted),notes,float,report/pensioner_inyear.do:141,pensioner yearly totals; pensioner yearly breakdowns
+avg_wage_ind,,TODO: describe,,,input data or reporting step,affiliates (final year)
+balance,LCU a year,Revenue minus spending minus administration costs,notes,double,report/financing.do:44,financing
+balance_pct_gdp,percent of GDP,Balance,notes,,input data or reporting step,financing
+base_pension,,TODO: describe,,double,blocks/survivors_of_active_members.do:76,
+ben_sum,,TODO: describe,,double,report/pensioner_inyear.do:249,
+benefit_now,,Annual pension benefit if retiring now,code comment,float,setup/baseyear_affiliates.do:329,affiliates (final year)
+birthmonth,,Month someone was born (randomly assigned),code comment,float,setup/baseyear_affiliates.do:97,affiliates (final year)
+contrib_employee,LCU a year,Employee contributions,notes,double,report/financing.do:38,financing
+contrib_employee_pct_gdp,percent of GDP,Employee contributions,notes,,input data or reporting step,financing
+contrib_employer,LCU a year,Employer contributions at the rate actually paid,notes,double,report/financing.do:39,financing
+contrib_employer_legal,LCU a year,Employer contributions at the legal rate,notes,double,report/financing.do:40,financing
+contrib_employer_pct_gdp,percent of GDP,Employer contributions actually paid,notes,,input data or reporting step,financing
+contrib_real_cum,,TODO: describe,,,input data or reporting step,affiliates (final year); pensions
+contrib_wage_bill,LCU a year,Financing report: wages on which contributions are due,notes,,input data or reporting step,financing
+contribution_density,share,Months of service divided by months of affiliation (los / loa),notes,float,report/affiliate_inyear.do:218,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns
+contributors,person-years,Financing report: contributors in full-year equivalents,notes,,input data or reporting step,financing
+cum_n,,TODO: describe,,double,load/new_affiliate_pool.do:55,
+db_accrual_max,,Maximum accrual rate,code comment,float,setup/baseyear_affiliates.do:277,affiliates (final year)
+db_accrual_rate,,Annual accrual rate (not used in the replacement rate),code comment,float,setup/baseyear_affiliates.do:274,affiliates (final year)
+db_annuity_factor,,Annuity factor for DB pension plan [current year],code comment,float,setup/baseyear_affiliates.do:272,affiliates (final year)
+db_annuity_factor_next,,"Annuity factor for DB pension plan when contributing for another year [expected, next year]",code comment,float,setup/baseyear_affiliates.do:287,affiliates (final year)
+db_covered_wage,,Covered wage used for DB pension benefit calculations.,code comment,float,setup/baseyear_affiliates.do:290,affiliates (final year)
+db_early_penalty,,Share of the pension lost per year of retirement before the normal age,code comment,float,setup/baseyear_affiliates.do:278,affiliates (final year)
+db_gov_pension,LCU a month,Top-up that brings a DB pension to the minimum pension,notes,float,programs/prost_survivors.do:129,affiliates (final year); pensions
+db_late_bonus,,Annual increment to the rate per year of service beyond the minimum requirement,code comment,float,setup/baseyear_affiliates.do:279,affiliates (final year)
+db_min_service_req,,Minimum service reqirement,code comment,float,setup/baseyear_affiliates.do:276,affiliates (final year)
+db_pension_benefit,LCU a month,DB pension after the minimum and maximum; 0 if not eligible or not in the DB scheme,notes,double,programs/prost_survivors.do:119,affiliates (final year); pensions
+db_pension_benefit_base,,Monthly pension benefit (before applying minmax) [current year],code comment,float,setup/baseyear_affiliates.do:270,affiliates (final year)
+db_pension_benefit_base_next,,"Monthly pension benefit (before applying minmax) [expected, next year]",code comment,float,setup/baseyear_affiliates.do:285,affiliates (final year)
+db_pension_benefit_next,,"Monthly pension benefit [expected, next year]",code comment,float,setup/baseyear_affiliates.do:286,affiliates (final year)
+db_pension_elig,,Defined benefit - Overall eligibility [current year],code comment,float,setup/baseyear_affiliates.do:248,affiliates (final year)
+db_pension_elig_age,,Defined benefit - Eligible on the basis of age [current year],code comment,float,setup/baseyear_affiliates.do:246,affiliates (final year)
+db_pension_elig_age_next,,"Defined benefit - Eligible on the basis of age [expected, next year]",code comment,float,setup/baseyear_affiliates.do:251,affiliates (final year)
+db_pension_elig_early,,Defined benefit - Early retirement restirctions [current year],code comment,float,setup/baseyear_affiliates.do:247,affiliates (final year)
+db_pension_elig_early_next,,"Defined benefit - Early retirement restirctions [expected, next year]",code comment,float,setup/baseyear_affiliates.do:252,affiliates (final year)
+db_pension_elig_mincont,,Defined benefit - Eligible on the basis of contributions [current year],code comment,float,setup/baseyear_affiliates.do:245,affiliates (final year)
+db_pension_elig_mincont_next,,"Defined benefit - Eligible on the basis of contributions [expected, next year]",code comment,float,setup/baseyear_affiliates.do:250,affiliates (final year)
+db_pension_elig_next,,"Defined benefit - Overall eligibility [expected, next year]",code comment,float,setup/baseyear_affiliates.do:253,affiliates (final year)
+db_pension_maxpen,,Maximum pension amount,code comment,float,setup/baseyear_affiliates.do:296,affiliates (final year); pensions
+db_pension_minpen,,Minimum pension amount,code comment,float,setup/baseyear_affiliates.do:295,affiliates (final year); pensions
+db_replacement_rate,,Calculated pension replacement rate [current year],code comment,float,setup/baseyear_affiliates.do:269,affiliates (final year); pensions
+db_replacement_rate_next,,"Calculated pension replacement rate [expected, next year]",code comment,float,setup/baseyear_affiliates.do:284,affiliates (final year)
+db_standard_rate,,Basic rate of the wage group (rate at the minimum service requirement),code comment,float,setup/baseyear_affiliates.do:275,affiliates (final year)
+db_years_early,years,Years before the normal retirement age at retirement,notes,float,report/pensioner_inyear.do:144,affiliates (final year); pensions; pensioner yearly totals; pensioner yearly breakdowns
+db_years_early_next,,"Number of years before regular retirement age [expected, next year]",code comment,float,setup/baseyear_affiliates.do:282,affiliates (final year)
+db_years_late,years,Years after the normal retirement age at retirement,notes,float,report/pensioner_inyear.do:145,affiliates (final year); pensions; pensioner yearly totals; pensioner yearly breakdowns
+db_years_late_next,,"Number of years after regular retirement age [expected, next year]",code comment,float,setup/baseyear_affiliates.do:283,affiliates (final year)
+dc_annuity,,Current value of DC annuity,code comment,float,setup/baseyear_affiliates.do:322,affiliates (final year)
+dc_annuity_factor,,Annuity factor for DC pension plan,code comment,float,setup/baseyear_affiliates.do:320,affiliates (final year); pensions
+dc_annuity_factor_next,,Annuity factor for DC pension plan when contributing for another year,code comment,float,setup/baseyear_affiliates.do:321,affiliates (final year)
+dc_contributions,,TODO: describe,,,input data or reporting step,affiliates (final year)
+dc_covered_wage,,Covered wage for DC pension plan,code comment,float,setup/baseyear_affiliates.do:304,affiliates (final year)
+dc_employee_ssc,,Employee pension contributions,code comment,float,setup/baseyear_affiliates.do:310,affiliates (final year)
+dc_employer_ssc,,Employer pension contributions,code comment,float,setup/baseyear_affiliates.do:309,affiliates (final year)
+dc_gov_pension,LCU a month,Top-up that brings a DC pension to the minimum pension,notes,float,programs/prost_survivors.do:130,affiliates (final year); pensions
+dc_government_ssc,,Government pension contributions,code comment,float,setup/baseyear_affiliates.do:311,affiliates (final year)
+dc_pension_benefit,LCU a month,DC pension (annuity bought by the account) after the minimum and maximum; 0 if not eligible or not in the DC scheme,notes,double,programs/prost_survivors.do:120,affiliates (final year); pensions
+dc_pension_elig,,Defined contribution - Overall eligibility,code comment,float,setup/baseyear_affiliates.do:259,affiliates (final year)
+dc_pension_elig_age,,Defined contribution - Eligible on the basis of age,code comment,float,setup/baseyear_affiliates.do:257,affiliates (final year)
+dc_pension_elig_early,,Defined contribution - Eligible based on early retirement rules,code comment,float,setup/baseyear_affiliates.do:258,affiliates (final year)
+dc_pension_elig_mincont,,Defined contribution - Eligible on the basis of contributions,code comment,float,setup/baseyear_affiliates.do:255,affiliates (final year)
+dc_pension_elig_minpen,,Defined contribution - Eligible on the basis of achieving minimum pension amount,code comment,float,setup/baseyear_affiliates.do:256,affiliates (final year)
+dc_pension_maxpen,,Maximum pension amount,code comment,float,setup/baseyear_affiliates.do:319,affiliates (final year); pensions
+dc_pension_minpen,,Minimum pension amount,code comment,float,setup/baseyear_affiliates.do:318,affiliates (final year); pensions
+dc_total_contrib,,Total pension contributions,code comment,float,setup/baseyear_affiliates.do:312,affiliates (final year)
+deathmonth,,Month person died (randomly assigned),code comment,float,setup/baseyear_affiliates.do:98,affiliates (final year); pensions
+deathyear,,Year person died,code comment,float,setup/baseyear_affiliates.do:94,affiliates (final year); pensions
+debug_db_revalorization_rate,fraction,Revaluation rate of past wages in the year (diagnostic),notes,float,setup/baseyear_affiliates.do:344,affiliates (final year); pensions
+debug_mpi_rate,fraction,Minimum-pension index of the year (diagnostic),notes,float,setup/baseyear_affiliates.do:345,affiliates (final year); pensions
+debug_wage_growth_user,fraction,Nominal wage growth of the year (diagnostic),notes,float,setup/baseyear_affiliates.do:343,affiliates (final year); pensions
+deceased,persons,Deaths in the year (weighted),notes,float,report/affiliate_inyear.do:68,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns; pensioner yearly totals; pensioner yearly breakdowns
+dens,months,Months worked (with contributions) in the year; 0 to 12,notes,,input data or reporting step,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+density_decile,,10 quantiles of contribution_density,label,,input data or reporting step,affiliates (final year)
+died_flag,flag,1 = the pension ended by death in the year,notes,float,setup/baseyear_pensioners.do:91,pensions
+disabled,persons,Disability pensions (always 0: disability is not modelled),notes,float,report/affiliate_inyear.do:66,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns; pensioner yearly totals; pensioner yearly breakdowns
+eligible,,TODO: describe,,double,sim/retirement.do:72,
+emp_rate,,TODO: describe,,double,load/labour_market.do:91,affiliates (final year)
+employed_state,,"stochastically month to month, which is what produces realistic within-year persistence.",code comment,byte,sim/labour_market_and_wages.do:150,
+employee_ssc_rate,,Effective employee pension contribution rate,code comment,float,setup/baseyear_affiliates.do:308,affiliates (final year)
+employer_ssc_rate,,Effective employer pension contribution rate,code comment,float,setup/baseyear_affiliates.do:305,affiliates (final year)
+employment,,"Number of affiliates who are contributing (""working"")",code comment,float,setup/baseyear_affiliates.do:381,affiliates (final year)
+employment_rate,,"""Employment rate"": Share of affiliates who are working",code comment,float,report/affiliate_inyear.do:220,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+ent_age_grp,,TODO: describe,,int,sim/labour_market_and_wages.do:36,
+exiter,,"Flag: 1 = exiting formal work (dens > 0 last year, dens == 0 this year)",code comment,float,setup/baseyear_affiliates.do:220,affiliates (final year)
+exiters,,Number of exiters,code comment,float,setup/baseyear_affiliates.do:386,affiliates (final year)
+exits_target,,Target number of exists (assuming inflows match outflows),code comment,float,setup/baseyear_affiliates.do:387,affiliates (final year)
+expected_exits,,TODO: describe,,float,setup/baseyear_affiliates.do:391,affiliates (final year)
+expected_n,,"cell is new_affiliates x samplesize / 100, rounded systematically with a random start (unbiased, and the total is exact).",code comment,double,load/new_affiliate_pool.do:54,
+expected_reentrants,,TODO: describe,,float,setup/baseyear_affiliates.do:390,affiliates (final year)
+flag_age_le24,,"Person aged less than 24, raw data lists as an error",label,,input data or reporting step,pensions
+flag_age_too_high,,Person aged more than 100 (improbable),label,,input data or reporting step,pensions
+flag_age_too_low,,Old age pensioner aged less than 50 (improbable),label,,input data or reporting step,pensions
+flag_benefit_imputed,,Zero- and low-benefit amounts replaced by the median,label,,input data or reporting step,pensions
+flag_dob_default,,Raw birth date is a fill-in default (pattern A or B),label,,input data or reporting step,pensions
+flag_dob_imputed,,Birth year imputed from the age at pension start of a donor,label,,input data or reporting step,pensions
+flag_old_age_early,,Old age pensioner started before they were 40 (inprobable),label,,input data or reporting step,pensions
+flag_start_before_birth,,Person retires before they are born,label,,input data or reporting step,pensions
+gdp_lcu_billions,LCU billions,Nominal GDP of the year,notes,double,report/financing.do:55,financing
+gender,code,1 = male; 2 = female,notes,float,load/mortality_life_expectancy.do:24,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns; pensioner yearly totals; pensioner yearly breakdowns
+gets_lumpsum,flag,1 = leaves with a lump sum and no pension,notes,float,programs/prost_survivors.do:127,affiliates (final year); pensions
+gov_minpen_subsidy,LCU a month,Minimum-pension top-up reported as a government subsidy (0 when the scheme pays the top-up),notes,float,programs/prost_survivors.do:128,pensions
+gov_subsidy,,Government subsidies,code comment,float,setup/baseyear_affiliates.do:306,affiliates (final year)
+government_pension_subsidy,LCU a month,Sum of the minimum-pension top-ups reported as government subsidy (weighted),notes,float,report/pensioner_inyear.do:74,pensions; pensioner yearly totals; pensioner yearly breakdowns
+government_ssc_rate,,Effective government pension contribution rate,code comment,float,setup/baseyear_affiliates.do:307,affiliates (final year)
+group,,"Merging group (1 = age constrainted, 2 = service constrained, 3 = no hope)",code comment,float,setup/baseyear_affiliates.do:217,affiliates (final year)
+has_lumpsum,persons,People who left with a lump sum (weighted),notes,float,report/pensioner_inyear.do:73,pensions; pensioner yearly totals; pensioner yearly breakdowns
+has_min_pension,persons,Pensions raised to the minimum pension (weighted),notes,float,report/pensioner_inyear.do:72,pensions; pensioner yearly totals; pensioner yearly breakdowns
+has_sub,,TODO: describe,,byte,report/pensioner_inyear.do:250,
+hire_year,,Year of first affiliation (chart data),code comment,int,sim/retirees_to_pensioners.do:82,pensions
+iacc,LCU,Balance of the individual DC account (nominal),notes,,input data or reporting step,affiliates (final year); pensions
+id,,Identifier of the affiliate (new affiliates continue the numbering),notes,,input data or reporting step,affiliates (final year); pensions
+implicit_tax,,Implicit tax rate (Gruber-Wise: normalised by annual earnings),code comment,float,setup/baseyear_affiliates.do:331,affiliates (final year)
+implied_retage,,Implied age that person would be eligible for retirement (if fully contributing),code comment,float,setup/baseyear_affiliates.do:216,affiliates (final year)
+income_adequacy,percent,Pension at award as a percentage of the average wage of the year,notes,float,report/pensioner_inyear.do:143,pensions; pensioner yearly totals; pensioner yearly breakdowns
+inflow_rate,,"Share of ""unemployed"" flowing into ""employment""",code comment,float,setup/baseyear_affiliates.do:399,affiliates (final year)
+jc_draw,,TODO: describe,,byte,sim/retirement.do:112,
+jc_late,,TODO: describe,,byte,sim/retirement.do:165,
+job_cat,,"Job category (sheet job_categories: 1 other, 2 strategic career); imputed by ste",label,,input data or reporting step,affiliates (final year)
+life_expectancy,years,Remaining life expectancy at the current age (input table),notes,,input data or reporting step,affiliates (final year); pensions
+loa,months,Length of affiliation: months since first affiliation,notes,float,report/affiliate_inyear.do:216,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns
+log_cod,,TODO: describe,,float,setup/baseyear_affiliates.do:394,affiliates (final year)
+log_spell_length,,for the common spell_length==0 case (a brand-new spell).,code comment,double,sim/labour_market_and_wages.do:77,
+los,months,Length of service: months with contributions so far,notes,float,report/affiliate_inyear.do:215,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns
+los_gap,,Years until eligible for pension (on basis of service),code comment,float,setup/baseyear_affiliates.do:203,affiliates (final year)
+los_post,,MOZ: service (months) in the accrual-reform period (policy accrual_reform_year),code comment,double,setup/baseyear_affiliates.do:196,affiliates (final year)
+max_covered,,TODO: describe,,float,load/rules_db.do:96,
+min_covered,,Compute the minimum and maximum covered wage thresholds in monthly local currency units,code comment,float,load/rules_db.do:95,
+min_n,,TODO: describe,,double,report/pensioner_inyear.do:254,
+minimum_pension,flag,1 = the pension is raised to the minimum pension,notes,float,programs/prost_survivors.do:131,affiliates (final year); pensions
+minpen_age_db,,Age component of minimum pension amount,code comment,float,setup/baseyear_affiliates.do:292,affiliates (final year)
+minpen_age_dc,,Age component of minimum pension amount,code comment,float,setup/baseyear_affiliates.do:315,affiliates (final year)
+minpen_wage_db,,Wage component of minimum pension amount,code comment,float,setup/baseyear_affiliates.do:294,affiliates (final year)
+minpen_wage_dc,,Wage component of minimum pension amount,code comment,float,setup/baseyear_affiliates.do:317,affiliates (final year)
+minpen_yos_db,,Service length (years) component of minimum pension amount,code comment,float,setup/baseyear_affiliates.do:293,affiliates (final year)
+minpen_yos_dc,,Service length (years) component of minimum pension amount,code comment,float,setup/baseyear_affiliates.do:316,affiliates (final year)
+months,,Beta-Binomial model: Number of months in year,code comment,float,setup/baseyear_affiliates.do:224,affiliates (final year)
+months_contributed_yr,,TODO: describe,,,input data or reporting step,affiliates (final year)
+months_worked_sim,,TODO: describe,,byte,sim/labour_market_and_wages.do:151,
+mortality,probability,Probability of dying in the year (input table by age sex and year),notes,,input data or reporting step,affiliates (final year); pensions
+n,,TODO: describe,,double,report/pensioner_inyear.do:247,
+n_oldage,pensions,Old-age pensions in payment,notes,,input data or reporting step,financing
+n_other,pensions,Other pensions in payment,notes,,input data or reporting step,financing
+n_pay,,TODO: describe,,double,report/pensioner_inyear.do:248,
+n_survivor,pensions,Survivor pensions in payment,notes,,input data or reporting step,financing
+new_affiliate,,Flag: 1 = entering formal work for the first time,code comment,float,setup/baseyear_affiliates.do:222,affiliates (final year)
+new_affiliate_flag,,Flag for new affiliates,code comment,float,setup/baseyear_affiliates.do:93,affiliates (final year)
+new_affiliates,,Compute the affiliation rate (note: population is reported in units),code comment,float,load/new_affiliate_pool.do:31,affiliates (final year)
+new_pension,,1 = awarded in the projection,code comment,byte,report/pensioner_inyear.do:255,
+new_spell,,on it not having been touched earlier in Stage 5.,code comment,byte,sim/labour_market_and_wages.do:279,
+new_spell_baseyear,,TODO: describe,,byte,setup/baseyear_affiliates.do:115,
+newly_retired,,TODO: describe,,float,report/pensioner_inyear.do:67,pensions; pensioner yearly totals; pensioner yearly breakdowns
+no_hope,,Indicator: person has no hope of being eligible for a pension,code comment,float,setup/baseyear_affiliates.do:204,affiliates (final year)
+num_affiliates,persons,Affiliates alive in the year (weighted),notes,double,report/affiliate_inyear.do:90,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+num_contributors,person-years,Contributors in full-year equivalents: months worked / 12 (weighted),notes,double,report/affiliate_inyear.do:91,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+num_exiters,persons,Affiliates who stopped contributing in the year (weighted),notes,double,report/affiliate_inyear.do:88,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+num_inactive,person-years,Affiliates not contributing in full-year equivalents (weighted),notes,double,report/affiliate_inyear.do:92,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+num_new_affiliates,persons,New affiliates of the year (weighted),notes,float,report/affiliate_inyear.do:69,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+num_reentrants,persons,Affiliates who resumed contributing in the year (weighted),notes,double,report/affiliate_inyear.do:89,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+outcome,,TODO: describe,,byte,sim/retirees_to_pensioners.do:134,
+outflow_rate,,"Share of ""employed"" flowing into ""unemployment""",code comment,float,setup/baseyear_affiliates.do:400,affiliates (final year)
+p_start,,TODO: describe,,double,sim/labour_market_and_wages.do:97,
+p_steadystate,,"starting probabilities - one definition, used both places.",code comment,double,sim/labour_market_and_wages.do:96,
+pay_periods,number,Pension payments a year (e.g. 13 with a thirteenth payment),notes,,input data or reporting step,financing
+pension_accrual,,Pension wealth Accrual = gain in pension wealth - foregone pension payment,code comment,float,setup/baseyear_affiliates.do:330,affiliates (final year)
+pension_age_award,,Age when the pension started (base-year pensioners: age in the base year),label,int,setup/baseyear_pensioners.do:78,pensions
+pension_benefit,,"Monthly pension benefit (MZN, net pensionable value) - imputed",label,double,programs/prost_survivors.do:73,pensions
+pension_benefit_award,,Monthly benefit at award (base-year pensioners: base-year amount),label,double,setup/baseyear_pensioners.do:77,pensions
+pension_benefit_last,,Last monthly benefit paid (final year if still in payment),label,double,setup/baseyear_pensioners.do:79,pensions
+pension_benefit_raw,,"Raw Monthly pension benefit (MZN, net pensionable value) - unimputed",label,,input data or reporting step,pensions
+pension_class,code,Scheme of the person or pension: 1 = DB; 2 = DC,notes,float,programs/prost_survivors.do:123,affiliates (final year); pensions; pensioner yearly totals; pensioner yearly breakdowns
+pension_class_switch,,Option right: 1 = moved from DB (class 1) to DC (class 2) at retirement; 0 = no switch,code comment,byte,setup/baseyear_affiliates.do:337,affiliates (final year); pensions
+pension_elig,,"Eligible for a pension (DC or DB, depending on class)",code comment,float,setup/baseyear_affiliates.do:332,affiliates (final year)
+pension_end_reason,,Why the pension ended,label,byte,setup/baseyear_pensioners.do:81,pensions
+pension_end_year,,Last year the pension was paid (missing = in payment at the end),label,int,setup/baseyear_pensioners.do:80,pensions
+pension_gap,,"Years until eligible for pension (on basis of service or age, whichever is binding)",code comment,float,setup/baseyear_affiliates.do:215,affiliates (final year)
+pension_id,,Pension type and class identifier,label,float,programs/prost_survivors.do:125,pensions
+pension_index,,Annual indexation parameter (user defined),code comment,float,setup/baseyear_pensioners.do:94,pensions
+pension_lumpsum,,Lumpsum amount for those who retire with no pension eligibility,code comment,float,setup/baseyear_affiliates.do:297,affiliates (final year); pensions
+pension_type,code,1 = old-age pension; 3 = survivor pension,notes,float,programs/prost_survivors.do:124,pensions; pensioner yearly totals; pensioner yearly breakdowns
+pension_wealth,,Curently accumulated pension wealth,code comment,float,setup/baseyear_affiliates.do:327,affiliates (final year)
+pension_wealth_next,,Expected accumulated pension welath next year,code comment,float,setup/baseyear_affiliates.do:328,affiliates (final year)
+pensioner_id,,Identifier of the pension record,notes,float,setup/baseyear_pensioners.do:57,pensions
+pensioner_source,text,observed = base-year pensioner; projected = retired in the projection; survivor = survivor pension created by the model,notes,str9,programs/prost_survivors.do:133,pensions
+pindex_anchor,percent,Anchor variable of the year (third component of the indexation rules),notes,double,load/indexation_series.do:23,affiliates (final year); pensions
+pindex_inflation,percent,Inflation of the year (cpi of the macro assumptions),notes,double,load/indexation_series.do:21,affiliates (final year); pensions
+pindex_realwage,percent,Real wage growth of the year,notes,double,load/indexation_series.do:22,affiliates (final year); pensions
+pop,,TODO: describe,,float,load/population.do:79,
+pop_growth,,Guard against missing/zero bases (e.g. very old/young ages),code comment,float,load/population.do:62,
+population_total,,(sum) pop,label,,input data or reporting step,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+price_index,,TODO: describe,,double,report/charts.do:38,
+prop,,TODO: describe,,float,setup/baseyear_affiliates.do:132,
+rate_ee,fraction,Employee contribution rate,notes,,input data or reporting step,financing
+rate_er_legal,fraction,Legal employer contribution rate,notes,,input data or reporting step,financing
+rate_er_paid,fraction,Employer contribution rate actually paid (scenario),notes,,input data or reporting step,financing
+reentrant,,"Flag: 1 = reentering formal work (dens == 0 last year, dens > 0 this year)",code comment,float,setup/baseyear_affiliates.do:221,affiliates (final year)
+reentrants,,Number of re-entrants,code comment,float,setup/baseyear_affiliates.do:384,affiliates (final year)
+reentrants_target,,Target number of re-entrants (assuming inflows match outflows),code comment,float,setup/baseyear_affiliates.do:388,affiliates (final year)
+reference_wage,LCU a month,Reference wage of the DB formula (average of past wages by the rule of the spec),notes,float,blocks/reference_wage.do:42,affiliates (final year); pensions; pensioner yearly totals; pensioner yearly breakdowns
+relative_wage_growth,,Linear prediction,label,,input data or reporting step,affiliates (final year)
+replacement_rate,percent,Pension at award as a percentage of the reference wage,notes,float,report/pensioner_inyear.do:142,pensions; pensioner yearly totals; pensioner yearly breakdowns
+retage_max,years,Retirement age of the person's job category,notes,byte,sim/retirement.do:121,affiliates (final year)
+retage_own,,Ages in months: the age itself; years from it are counted with the date of birth within the year,code comment,double,sim/retirement.do:130,
+retire_month,,Month retired,code comment,float,setup/baseyear_affiliates.do:299,affiliates (final year)
+retire_on_tax,,Decision rule for retiring (based on expected accrual of pension wealth; replaced by the retirement model if retirement_rule == 2),code comment,float,setup/baseyear_affiliates.do:333,affiliates (final year)
+retire_prob,,Annual probability of retiring predicted by the retirement model (retirement_rule == 2),code comment,float,setup/baseyear_affiliates.do:334,affiliates (final year)
+retire_year,,Year retired,code comment,float,setup/baseyear_affiliates.do:298,affiliates (final year); pensions
+retired,persons,Affiliate tables: people retiring in the year. Pensioner tables: old-age pensions in payment (weighted),notes,float,report/affiliate_inyear.do:65,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns; pensioner yearly totals; pensioner yearly breakdowns
+retirement_age,,Determine the earliest age at which people can retirement,code comment,float,setup/baseyear_affiliates.do:205,affiliates (final year)
+revenue,LCU a year,Employee contributions plus employer contributions actually paid,notes,double,report/financing.do:41,financing
+revenue_pct_gdp,percent of GDP,Revenue,notes,,input data or reporting step,financing
+sample_pop,,Annual sample population count,code comment,float,setup/baseyear_affiliates.do:379,affiliates (final year)
+sampled,,TODO: describe,,float,setup/baseyear_affiliates.do:61,
+sampled_n,,TODO: describe,,long,load/new_affiliate_pool.do:57,
+samplesize,persons,Sum of the weights of the cell,notes,,input data or reporting step,affiliate yearly totals; affiliate yearly breakdowns
+seconds,,TODO: describe,,double,report/timing.do:54,
+section,,TODO: describe,,float,report/timing.do:26,
+service_gap,,For merging to transitions database (that has 3 groups in it),code comment,float,setup/baseyear_affiliates.do:219,affiliates (final year)
+sex,,TODO: describe,,,input data or reporting step,affiliates (final year)
+sg_band,,"Pension pull: band of the service still needed (0 = service met, 1 = up to 1 year ... 5 = more than 5 years)",code comment,byte,setup/baseyear_affiliates.do:208,affiliates (final year)
+sg_years,,Pension pull: years of service still needed (capped at 5),code comment,double,setup/baseyear_affiliates.do:214,affiliates (final year)
+sim_wage_growth,,Simulated wage_growth after adjusting for relative growth (age-sex-decile),code comment,float,setup/baseyear_affiliates.do:239,affiliates (final year)
+source_id,,Record (id) in MOZ_2024_Pensioners.dta,label,,input data or reporting step,pensions
+spell_length,,(max) spell_length,label,,input data or reporting step,affiliates (final year)
+spend_death_grant,LCU a year,Lump-sum death grants,notes,,input data or reporting step,financing
+spend_death_grant_pct_gdp,percent of GDP,Death grants,notes,,input data or reporting step,financing
+spend_oldage,LCU a year,Spending on old-age pensions,notes,,input data or reporting step,financing
+spend_oldage_pct_gdp,percent of GDP,Spending on old-age pensions,notes,,input data or reporting step,financing
+spend_other,LCU a year,Spending on other pensions,notes,,input data or reporting step,financing
+spend_survivor,LCU a year,Spending on survivor pensions,notes,,input data or reporting step,financing
+spend_survivor_pct_gdp,percent of GDP,Spending on survivor pensions,notes,,input data or reporting step,financing
+spending,LCU a year,Total pension spending including death grants,notes,double,report/financing.do:42,financing
+spending_pct_gdp,percent of GDP,Total pension spending,notes,,input data or reporting step,financing
+start_year,,Year first affiliated with the pension system (base year - years of affiliation),code comment,float,setup/baseyear_affiliates.do:261,affiliates (final year)
+startyear,,Year the pension started being paid (year of fixation),label,float,programs/prost_survivors.do:122,pensions
+state_start,,TODO: describe,,byte,sim/labour_market_and_wages.do:196,
+status,code,1 = alive and affiliated; 2 = retired; 3 = disabled (not modelled); 4 = widowed (survivor pension); 99 = dead,notes,float,programs/prost_survivors.do:126,affiliates (final year); pensions
+sub_n,,TODO: describe,,double,report/pensioner_inyear.do:252,
+sub_sum,,TODO: describe,,double,report/pensioner_inyear.do:251,
+subpct_sum,,TODO: describe,,double,report/pensioner_inyear.do:253,
+surv_end_age,years,Age at which a child's survivor pension ends,notes,double,programs/prost_survivors.do:84,pensions
+surv_end_year,,Temporary pension for young spouses (age at the death below minage),code comment,double,programs/prost_survivors.do:105,pensions
+surv_full_factor,,TODO: describe,,double,programs/prost_survivors.do:101,
+surv_full_year,,TODO: describe,,double,programs/prost_survivors.do:100,
+surv_idle_months,,TODO: describe,,float,blocks/survivors_of_active_members.do:45,
+surv_wait_months,,TODO: describe,,float,blocks/survivors_of_active_members.do:46,
+target_employment_rate,,Report on targets,code comment,float,report/affiliate_inyear.do:122,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+target_turnover_rate,,TODO: describe,,float,report/affiliate_inyear.do:123,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+thresh,,Compute the minimum and maximum covered wage thresholds in monthly local currency units,code comment,float,load/rules_db.do:141,
+timer_num,,TODO: describe,,float,report/timing.do:25,
+transition_in,,TODO: describe,,float,setup/baseyear_affiliates.do:392,affiliates (final year)
+transition_multiplier,,"Symmetric multiplicative anchor adjustment (1 = none, as in baseyear) - transition_in * mult, transition_out / mult",code comment,double,setup/baseyear_affiliates.do:389,affiliates (final year)
+transition_out,,TODO: describe,,float,setup/baseyear_affiliates.do:393,affiliates (final year)
+treasury_transfer,LCU a year,Transfer needed to cover a negative balance,notes,double,report/financing.do:45,financing
+treasury_transfer_pct_gdp,percent of GDP,Treasury transfer,notes,,input data or reporting step,financing
+turnover_rate,,Share of people changing roles each year: (exiters + reentrants) / affiliates,code comment,float,report/affiliate_inyear.do:222,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+turnover_target,,TODO: describe,,double,load/labour_market.do:92,affiliates (final year)
+u_decile,,inverse-CDF sampling.,code comment,double,sim/new_affiliates.do:147,
+unemployment,,"Number of affiliates who are not contributing (""not working"")",code comment,float,setup/baseyear_affiliates.do:383,affiliates (final year)
+vested,,TODO: describe,,byte,sim/retirees_to_pensioners.do:132,
+wa_growth,,TODO: describe,,float,load/population.do:63,
+wage,LCU a month,Covered monthly wage in the year,notes,float,report/affiliate_inyear.do:217,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns
+wage_at_death,,Person's wage at death,code comment,float,setup/baseyear_affiliates.do:95,affiliates (final year)
+wage_bill,LCU a year,Financing report: wages of the contributors,notes,,input data or reporting step,financing
+wage_change,,Flag: 1 = wage changed that period (for workers),code comment,float,setup/baseyear_affiliates.do:237,affiliates (final year)
+wage_decile,,Assign wage decile randomly,code comment,float,load/new_affiliate_pool.do:67,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns
+wage_decile_age_sex,,Assign wage decile (within age and sex) to align with wage_decile,code comment,float,load/new_affiliate_pool.do:69,affiliates (final year)
+wage_decile_ref,,10 quantiles of wage ,label,,input data or reporting step,affiliates (final year); pensions
+wage_decile_ret,,10 quantiles of wage_ref ,label,float,report/pensioner_inyear.do:140,pensions; pensioner yearly totals; pensioner yearly breakdowns
+wage_growth,,TODO: describe,,double,load/wage_growth.do:36,affiliates (final year)
+wage_hist1,,TODO: describe,,,input data or reporting step,affiliates (final year)
+wage_hist2,,TODO: describe,,,input data or reporting step,affiliates (final year)
+wage_hist3,,TODO: describe,,,input data or reporting step,affiliates (final year)
+wage_hist4,,TODO: describe,,,input data or reporting step,affiliates (final year)
+wage_hist5,,TODO: describe,,,input data or reporting step,affiliates (final year)
+wage_max_decile,,"(max) Monthly remuneration (MZN), definition set by wage_definition",label,float,setup/baseyear_affiliates.do:236,affiliates (final year)
+wage_mean_decile,,"(mean) Monthly remuneration (MZN), definition set by wage_definition",label,float,setup/baseyear_affiliates.do:233,affiliates (final year)
+wage_min_decile,,"(min) Monthly remuneration (MZN), definition set by wage_definition",label,float,setup/baseyear_affiliates.do:235,affiliates (final year)
+wage_ref,,Reference wage for those that lost their job (model assumed they come back to the same wage),code comment,float,setup/baseyear_affiliates.do:238,affiliates (final year); pensions
+wage_retired,,Wage (or reference wage) at retirement,code comment,float,sim/retirees_to_pensioners.do:33,pensions
+wage_sd_decile,,"(sd) Monthly remuneration (MZN), definition set by wage_definition",label,float,setup/baseyear_affiliates.do:234,affiliates (final year)
+weight,persons,Number of people the row stands for (100 / sampling rate in percent),notes,float,load/new_affiliate_pool.do:63,affiliates (final year); pensions
+widowed,persons,Survivor pensions in payment (weighted),notes,float,report/affiliate_inyear.do:67,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns; pensioner yearly totals; pensioner yearly breakdowns
+work_full_year_prob,,"Tobit-implied P(latent months worked >= 12) this year, calibrated to labour-market targets in Stage 5",code comment,float,setup/baseyear_affiliates.do:223,affiliates (final year)
+working_age,,Generate working age population,code comment,float,load/population.do:31,
+working_age_total,,(sum) working_age,label,,input data or reporting step,affiliates (final year); affiliate yearly totals; affiliate yearly breakdowns
+year,year,Projection year of the row,notes,int,load/labour_market.do:90,affiliates (final year); pensions; affiliate yearly totals; affiliate yearly breakdowns; pensioner yearly totals; pensioner yearly breakdowns; financing
+year_merge,,"Use the projection year, not the row-level year: new pensioners carry a year one behind the pensioner stock, and the average over rows would mix two years",code comment,float,blocks/indexation_in_payment.do:26,
+years_to_elig,,Pension pull: years until the person can retire (earliest age AND minimum service),code comment,float,setup/baseyear_affiliates.do:206,affiliates (final year)
+yob,,Year of birth,label,,input data or reporting step,affiliates (final year); pensions
+yos,,Length of service (in years) [current year],code comment,float,setup/baseyear_affiliates.do:266,affiliates (final year)
+yos_next,,"Length of service (in years) [expected, next year]",code comment,float,setup/baseyear_affiliates.do:281,affiliates (final year)
+yte_band,,Pension pull: band of years_to_elig (1 = up to 1 year ... 6 = more than 10 years),code comment,byte,setup/baseyear_affiliates.do:207,affiliates (final year)
+yte_p1,,"Pension pull: piecewise-linear terms in years_to_elig (knots at 1, 3, 5, 10 years)",code comment,double,setup/baseyear_affiliates.do:209,affiliates (final year)
+yte_p2,,TODO: describe,,double,setup/baseyear_affiliates.do:210,affiliates (final year)
+yte_p3,,TODO: describe,,double,setup/baseyear_affiliates.do:211,affiliates (final year)
+yte_p4,,TODO: describe,,double,setup/baseyear_affiliates.do:212,affiliates (final year)
+yte_p5,,TODO: describe,,double,setup/baseyear_affiliates.do:213,affiliates (final year)

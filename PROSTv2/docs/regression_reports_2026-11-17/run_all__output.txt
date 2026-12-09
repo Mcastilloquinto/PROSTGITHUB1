@@ -1,0 +1,32 @@
+﻿
+===== schema =====
+SCHEMA TESTS: 27 checks, 0 failed
+----- schema: PASS (10 s)
+
+===== migration =====
+PASS: every other value is identical
+----- migration: PASS (1 s)
+
+===== unit =====
+UNIT TESTS: 115 checks, 0 failed
+----- unit: PASS (2 s)
+
+===== regression =====
+started MOZ_golden (run_all): PID 20496; log C:\Users\Duncan\OneDrive\World Bank\PROSTv2\build\stage\run_all\work\MOZ_golden\run.log; outputs C:\Users\Duncan\OneDrive\World Bank\PROSTv2\build\stage\run_all\runs
+started MEX_golden01 (run_all): PID 29080; log C:\Users\Duncan\OneDrive\World Bank\PROSTv2\build\stage\run_all\work\MEX_golden01\run.log; outputs C:\Users\Duncan\OneDrive\World Bank\PROSTv2\build\stage\run_all\runs
+MOZ_golden: identical to the golden (report: build\tests\regression_MOZ_golden.md)
+MEX_golden01: identical to the golden (report: build\tests\regression_MEX_golden01.md)
+----- regression: PASS (545 s)
+
+===== benchmarks =====
+BENCHMARKS: 0 passed, 0 failed, 13 without a target (TODO)
+----- benchmarks: PASS (1 s)
+
+===== SUMMARY =====
+schema       PASS  (10 s)
+migration    PASS  (1 s)
+unit         PASS  (2 s)
+regression   PASS  (545 s)
+benchmarks   PASS  (1 s)
+
+ALL TESTS PASSED

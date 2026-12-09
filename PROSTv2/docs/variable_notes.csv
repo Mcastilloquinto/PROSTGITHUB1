@@ -1,0 +1,93 @@
+name,unit,meaning
+id,,Identifier of the affiliate (new affiliates continue the numbering)
+year,year,Projection year of the row
+age,years,Age in the year
+gender,code,1 = male; 2 = female
+status,code,1 = alive and affiliated; 2 = retired; 3 = disabled (not modelled); 4 = widowed (survivor pension); 99 = dead
+weight,persons,Number of people the row stands for (100 / sampling rate in percent)
+pension_class,code,Scheme of the person or pension: 1 = DB; 2 = DC
+pension_type,code,1 = old-age pension; 3 = survivor pension
+wage,LCU a month,Covered monthly wage in the year
+reference_wage,LCU a month,Reference wage of the DB formula (average of past wages by the rule of the spec)
+average_wage,LCU a month,Average wage of all contributors in the year (denominator of income_adequacy)
+los,months,Length of service: months with contributions so far
+loa,months,Length of affiliation: months since first affiliation
+dens,months,Months worked (with contributions) in the year; 0 to 12
+contribution_density,share,Months of service divided by months of affiliation (los / loa)
+iacc,LCU,Balance of the individual DC account (nominal)
+age_grp,years,Lower bound of the five-year age group (width set in engine/constants.do)
+db_pension_benefit,LCU a month,DB pension after the minimum and maximum; 0 if not eligible or not in the DB scheme
+dc_pension_benefit,LCU a month,DC pension (annuity bought by the account) after the minimum and maximum; 0 if not eligible or not in the DC scheme
+db_gov_pension,LCU a month,Top-up that brings a DB pension to the minimum pension
+dc_gov_pension,LCU a month,Top-up that brings a DC pension to the minimum pension
+gov_minpen_subsidy,LCU a month,Minimum-pension top-up reported as a government subsidy (0 when the scheme pays the top-up)
+minimum_pension,flag,1 = the pension is raised to the minimum pension
+gets_lumpsum,flag,1 = leaves with a lump sum and no pension
+db_years_early,years,Years before the normal retirement age at retirement
+db_years_late,years,Years after the normal retirement age at retirement
+replacement_rate,percent,Pension at award as a percentage of the reference wage
+income_adequacy,percent,Pension at award as a percentage of the average wage of the year
+life_expectancy,years,Remaining life expectancy at the current age (input table)
+mortality,probability,Probability of dying in the year (input table by age sex and year)
+retage_max,years,Retirement age of the person's job category
+died_flag,flag,1 = the pension ended by death in the year
+pensioner_id,,Identifier of the pension record
+pensioner_source,text,observed = base-year pensioner; projected = retired in the projection; survivor = survivor pension created by the model
+surv_end_age,years,Age at which a child's survivor pension ends
+age_died,years,Age at death of the pensioner
+debug_mpi_rate,fraction,Minimum-pension index of the year (diagnostic)
+debug_wage_growth_user,fraction,Nominal wage growth of the year (diagnostic)
+debug_db_revalorization_rate,fraction,Revaluation rate of past wages in the year (diagnostic)
+pindex_inflation,percent,Inflation of the year (cpi of the macro assumptions)
+pindex_realwage,percent,Real wage growth of the year
+pindex_anchor,percent,Anchor variable of the year (third component of the indexation rules)
+num_affiliates,persons,Affiliates alive in the year (weighted)
+num_contributors,person-years,Contributors in full-year equivalents: months worked / 12 (weighted)
+num_inactive,person-years,Affiliates not contributing in full-year equivalents (weighted)
+num_new_affiliates,persons,New affiliates of the year (weighted)
+num_exiters,persons,Affiliates who stopped contributing in the year (weighted)
+num_reentrants,persons,Affiliates who resumed contributing in the year (weighted)
+retired,persons,Affiliate tables: people retiring in the year. Pensioner tables: old-age pensions in payment (weighted)
+widowed,persons,Survivor pensions in payment (weighted)
+disabled,persons,Disability pensions (always 0: disability is not modelled)
+deceased,persons,Deaths in the year (weighted)
+samplesize,persons,Sum of the weights of the cell
+avg_age,years,Average age (weighted)
+avg_pension,LCU a month,Average pension in payment (weighted)
+has_min_pension,persons,Pensions raised to the minimum pension (weighted)
+has_lumpsum,persons,People who left with a lump sum (weighted)
+government_pension_subsidy,LCU a month,Sum of the minimum-pension top-ups reported as government subsidy (weighted)
+contributors,person-years,Financing report: contributors in full-year equivalents
+wage_bill,LCU a year,Financing report: wages of the contributors
+contrib_wage_bill,LCU a year,Financing report: wages on which contributions are due
+pay_periods,number,Pension payments a year (e.g. 13 with a thirteenth payment)
+rate_ee,fraction,Employee contribution rate
+rate_er_legal,fraction,Legal employer contribution rate
+rate_er_paid,fraction,Employer contribution rate actually paid (scenario)
+admin_share,fraction,Administration costs as a share of contribution revenue (scenario)
+contrib_employee,LCU a year,Employee contributions
+contrib_employer,LCU a year,Employer contributions at the rate actually paid
+contrib_employer_legal,LCU a year,Employer contributions at the legal rate
+revenue,LCU a year,Employee contributions plus employer contributions actually paid
+n_oldage,pensions,Old-age pensions in payment
+n_survivor,pensions,Survivor pensions in payment
+n_other,pensions,Other pensions in payment
+spend_oldage,LCU a year,Spending on old-age pensions
+spend_survivor,LCU a year,Spending on survivor pensions
+spend_other,LCU a year,Spending on other pensions
+spend_death_grant,LCU a year,Lump-sum death grants
+spending,LCU a year,Total pension spending including death grants
+admin_costs,LCU a year,Administration costs (admin_share x revenue)
+balance,LCU a year,Revenue minus spending minus administration costs
+treasury_transfer,LCU a year,Transfer needed to cover a negative balance
+gdp_lcu_billions,LCU billions,Nominal GDP of the year
+revenue_pct_gdp,percent of GDP,Revenue
+contrib_employee_pct_gdp,percent of GDP,Employee contributions
+contrib_employer_pct_gdp,percent of GDP,Employer contributions actually paid
+spending_pct_gdp,percent of GDP,Total pension spending
+spend_oldage_pct_gdp,percent of GDP,Spending on old-age pensions
+spend_survivor_pct_gdp,percent of GDP,Spending on survivor pensions
+spend_death_grant_pct_gdp,percent of GDP,Death grants
+admin_costs_pct_gdp,percent of GDP,Administration costs
+balance_pct_gdp,percent of GDP,Balance
+treasury_transfer_pct_gdp,percent of GDP,Treasury transfer

@@ -1,0 +1,82 @@
+# tests/golden/MOZ_golden.yaml with the charts switched on; written by tools/one_off/make_golden_chart_scenarios.py
+scenario_version: '1.0'
+name: MOZ_golden_charts
+country: MOZ
+rules: tests/golden/rules_MOZ_golden.yaml
+description: 10% synthetic sample, 2025-2100; settings of the working Mozambique script (16 Nov 2026).
+run:
+  base_year: 2024
+  horizon: 76
+  seed: 2
+  sample_percent: 1
+  base_wage_factor: 1
+  outputs:
+    folder: build/runs
+    person_year_file: false
+    charts: true
+    histograms: false
+    keep_zero_pensions: false
+data:
+  input_folder: tests/golden/inputs/MOZ
+  affiliates: synthetic_affiliates_MOZ_10pct_sample_annualized.dta
+  pensioners: synthetic_pensioners_MOZ_10pct_sample.dta
+  population: Defaults/population/population_MOZ.csv
+  mortality: Defaults/mortality/mortality_MOZ.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MOZ.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MOZ_10_SYNTHETIC_DATA_10pct.csv
+  working_age:
+    min: 15
+    max: 64
+macro:
+  macro_file: macro_assumptions_MOZ.csv
+  gdp_shares: true
+labour_market:
+  mode: closed_workforce
+  workforce_file: workforce_assumptions_MOZ.csv
+  pension_pull: false
+  source: 'TODO: source of the workforce path'
+retirement:
+  behaviour: rate_table
+  rate_table: Defaults/retirement/retirement_rates_MOZ.csv
+  anchor:
+    enabled: false
+    share_of_eligible: 0.125
+  leave_if_no_hope_of_pension: false
+  source: 'INPS retirement rates; TODO: document'
+wages:
+  growth_method: lifetime_decile_steps
+  step_table: Defaults/lifecycle wages/wage_steps_MOZ.csv
+  lifecycle_model: Defaults/lifecycle wages/lifecycle_wages_MOZ_cage.ster
+  max_reliable_age: 65
+  pool_ages_from: 65
+  entrant_wages_file: Defaults/lifecycle wages/entrant_wages_MOZ.csv
+  source: Pre-processing step 05
+survivor_behaviour:
+  estimates_file: Defaults/survivors/survivor_parameters_MOZ.csv
+  claim_rate: null
+  multi_survivor_share: null
+  records_per_family: 3
+  children_per_family: 2
+  spouse_age_gap: 5
+  student_share: 0
+  source: 'Pre-processing step 09; family structure: TODO'
+job_categories:
+  enabled: true
+  shares_file: Defaults/careers/job_category_shares_decile_MOZ.csv
+  source: Pre-processing step 10 (Ministry file, April 2025)
+finance:
+  civil_db:
+    employer_rate_paid:
+    - from: 2024
+      value: 0.014
+    - from: 2025
+      value: 0.038
+    - from: 2026
+      value: 0.03
+    admin_cost_share: 0.02
+    valuation_discount_rate: 0.035
+    source: 'TODO: source of the rates actually paid, administration cost and discount rate'
+charts:
+  currency_label: MZN
+  scheme_labels:
+    civil_db: DB system

@@ -1,0 +1,102 @@
+# TEST FILE - hypothetical rules to test the multi-pillar code of the engine on the Mexican synthetic base.
+# NOT MEXICAN LAW. Made from rules/MEX/rules.yaml: first pillar up to its ceiling (5 UMA of 2024, growing by its own rule), second pillar from that ceiling to 25 UMA; everybody a member; minimum on the total; lump sum below the minimum; non-contributory pension only for people with no pension
+# Marola, 6 Dec 2026.
+scenario_version: '1.0'
+name: TST_bands
+country: MEX
+rules: scenarios/MEX/multipillar_tests/rules_TEST_bands.yaml
+description: TEST of the multi-pillar code (first pillar up to its ceiling (5 UMA of 2024, growing by its own rule), second
+  pillar from that ceiling to 25 UMA; everybody a member; minimum on the total; lump sum below the minimum; non-contributory
+  pension only for people with no pension); hypothetical rules, Mexican synthetic base, 2025-2029.
+run:
+  base_year: 2024
+  horizon: 5
+  seed: 2
+  sample_percent: 1
+  base_wage_factor: 1
+  outputs:
+    folder: ../Mexico/Outputs
+    person_year_file: false
+    charts: false
+    histograms: false
+    keep_zero_pensions: true
+data:
+  input_folder: ../Mexico/Inputs
+  affiliates: synthetic_affiliates_1pct_sample_annualized.dta
+  pensioners: synthetic_pensioners_1pct_sample.dta
+  population: Defaults/population/population_MEX.csv
+  mortality: Defaults/mortality/mortality_MEX.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MEX.csv
+  affiliation_rates: Defaults/affiliation/affiliation_MEX_10_SYNTHETIC_DATA_10pct.csv
+  working_age:
+    min: 15
+    max: 64
+macro:
+  macro_file: macro_assumptions_MEX.csv
+  gdp_shares: false
+labour_market:
+  mode: open
+  assumptions_file: labor_market_assumptions.csv
+  job_entry_model: Defaults/transitions/job_entry_model_MEX_10_LIFETIME_DECILE.ster
+  job_exit_model: Defaults/transitions/job_exit_model_MEX_10_LIFETIME_DECILE.ster
+  pension_pull: false
+  target_ramp:
+    from: base_year
+    years: 5
+  source: 'Pre-processing step 04; targets: TODO'
+retirement:
+  behaviour: model
+  model: Defaults/transitions/retirement_model_MEX_ANNUAL_DATA_VERY_LOW_AGE_ONLY_C4.ster
+  model_age_range:
+    min: 60
+  anchor:
+    enabled: false
+    share_of_eligible: 0.125
+  leave_if_no_hope_of_pension: true
+  source: Pre-processing steps 07-08
+wages:
+  growth_method: lifetime_decile_steps
+  step_table: Defaults/lifecycle wages/wage_steps_MEX_cross.csv
+  lifecycle_model: Defaults/lifecycle wages/lifecycle_wages_MEX_cage.ster
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: Defaults/lifecycle wages/entrant_wages_MEX.csv
+  source: Pre-processing step 05
+survivor_behaviour:
+  claim_rate: 0.6702
+  multi_survivor_share: 0.7
+  records_per_family: 3
+  children_per_family: 2
+  orphan_only_share: 0
+  parents_only_rate: 0.1995
+  parents_per_family: 1
+  parent_age_gap: 25
+  spouse_age_gap: 5
+  student_share: 0.33
+  older_deaths:
+    from_age: 50
+    multi_survivor_share: 0
+    orphan_only_share: 0
+    parents_only_rate: 0.0271
+  pensioner_deaths:
+    claim_rate: 0.43
+    multi_survivor_share: 0
+    orphan_only_share: 0
+    parents_only_rate: 0
+  source: 'IMSS valuation of the Invalidity and Life Insurance 2022, table V.8; client''s aggregated data (base-year stocks)
+    for pensioner deaths; TODO: source for the assumed values'
+finance:
+  imss_db:
+    valuation_discount_rate: 0.03
+    source: 'TODO: source of the discount rate'
+  imss_dc:
+    gross_return: 0.05
+    asset_fee: 0.005
+    annuity_discount_rate: 0.035
+    return_is_real: true
+    source: 'TODO: source of the assumed return, the fee and the annuity discount rate'
+charts:
+  currency_label: pesos
+  scheme_labels:
+    imss_db: DB system
+    imss_dc: DC system

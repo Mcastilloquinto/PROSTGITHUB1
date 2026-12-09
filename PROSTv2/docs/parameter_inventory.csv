@@ -1,0 +1,195 @@
+﻿location,parameter,value_MOZ,value_MEX,meaning,kind,proposed_home,source
+engine:99,seed,2,2,Seed of the random-number generator,run_setting,run_config,
+engine:185,set type,float,float,Default storage type of new variables (single precision),run_setting,engine_constant,
+engine:260,simname,MOZ_Baseline_Charts,Baseline_1pct,Prefix of the output files,run_setting,run_config,
+engine:261,country,MOZ,MEX,ISO3 code; part of every input file name,run_setting,run_config,
+engine:264,homedir,C:\...\Mozambique,same,Root folder (absolute path); Input and Output derive from it,run_setting,run_config,
+engine:267,popdir,Input\Defaults\population,Input\Defaults\population,Input sub-folder,data_pointer,run_config,
+engine:268,mortdir,Input\Defaults\mortality,Input\Defaults\mortality,Input sub-folder,data_pointer,run_config,
+engine:269,lifedir,Input\Defaults\life-expectancy,Input\Defaults\life-expectancy,Input sub-folder,data_pointer,run_config,
+engine:270,affdir,Input\Defaults\affiliation,Input\Defaults\affiliation,Input sub-folder,data_pointer,run_config,
+engine:271,transdir,Input\Defaults\transitions,Input\Defaults\transitions,Input sub-folder,data_pointer,run_config,
+engine:272,wagegrowdir,Input,Input,Input sub-folder,data_pointer,run_config,
+engine:273,lifecycledir,Input\Defaults\lifecycle wages,Input\Defaults\lifecycle wages,Input sub-folder,data_pointer,run_config,
+engine:274,survdir,Input/Defaults/survivors,(not in master),Input sub-folder,data_pointer,run_config,
+engine:277,baseyear_data,synthetic_affiliates_MOZ_10pct_sample_annualized.dta,synthetic_affiliates_1pct_sample_annualized.dta,Base-year affiliates (one row per person),data_pointer,run_config,
+engine:278,pensioners_data,synthetic_pensioners_MOZ_10pct_sample.dta,synthetic_pensioners_1pct_sample.dta,Base-year pensions in payment,data_pointer,run_config,
+engine:279,affiliation_data,affiliation_MOZ_10_SYNTHETIC_DATA_10pct.csv,affiliation_MEX_10_SYNTHETIC_DATA_10pct.csv,"Share of the population that affiliates, by age and sex",data_pointer,run_config,
+engine:280,population_data,population_MOZ.csv,population_MEX.csv,Population projection,data_pointer,run_config,UN WPP layout (per chart script header)
+engine:281,mortality_data,mortality_MOZ.csv,mortality_MEX.csv,"Mortality rates by age, sex, year",data_pointer,run_config,TODO: source
+engine:282,life_expect_data,life_expectancy_MOZ.csv,life_expectancy_MEX.csv,"Life expectancy by age, sex, year",data_pointer,run_config,TODO: source
+engine:283,lm_assumptions,labor_market_assumptions.csv (unused),labor_market_assumptions.csv,Turnover target and employment-rate target by year (mode 1),data_pointer,assumptions,TODO: source
+engine:284,wage_grow_data,wage_growth_MOZ.csv,wage_growth_MEX.csv,"Wage growth, CPI and indexation anchor by year (percent)",data_pointer,assumptions,TODO: source
+engine:285,dc_parameters_data,dc_parameters_MOZ.xlsx,dc_parameters_MEX.xlsx,DC rule workbook,data_pointer,rule_spec,
+engine:286,db_parameters_data,db_parameters_MOZ.xlsx,db_parameters_MEX.xlsx,DB rule workbook,data_pointer,rule_spec,
+engine:289,job_entry_model,(unused; no MOZ file),job_entry_model_MEX_10_ANNUAL_DATA_VERY_LOW,Monthly re-entry hazard model (.ster),data_pointer,assumptions,step 04
+engine:290,job_exit_model,(unused; no MOZ file),job_exit_model_MEX_10_ANNUAL_DATA_VERY_LOW,Monthly exit hazard model (.ster),data_pointer,assumptions,step 04
+engine:291,pension_pull,0,0,1 = hazard models that depend on the distance to eligibility,design_switch,assumptions,
+engine:296,lifecycle_model,lifecycle_wages_MOZ_cage,lifecycle_wages_MEX_cage,"Relative wage growth by age, sex, decile (.ster)",data_pointer,assumptions,step 05
+engine:297,retirement_model,(unused; no MOZ file),retirement_model_MEX_ANNUAL_DATA_VERY_LOW_AGE_ONLY,Annual retirement probability model (rule 2),data_pointer,assumptions,steps 07-08
+engine:300,baseyear,2024,2024,Last year of the base data,run_setting,run_config,
+engine:301,horizon,76,80,Number of projection years,run_setting,run_config,
+engine:304,samplesize,1 (replaced by 10 from the weights),1,Sample in percent; overridden by 100/mean(weight) if the input is pre-sampled,run_setting,run_config,
+engine:305,extended_output,0,0,1 = also save person-year data of every year,run_setting,run_config,
+engine:306,histograms,0,1,1 = contribution-density histograms,run_setting,run_config,
+engine:307,hist_max_obs,500000,500000,Maximum observations in the histograms,reporting,run_config,
+engine:309,working_age_min,15,15,Lower bound of working age (population totals in reporting),reporting,assumptions,TODO: source
+engine:310,working_age_max,64,64,Upper bound of working age,reporting,assumptions,TODO: source
+engine:311,wage_adjustment,1,1,"Factor applied to base-year wages (name reused in the loop, line 2948)",run_setting,run_config,
+engine:312,max_eligibility_age,75,75,Age by which a person not yet eligible has no realistic hope (group 3 of the transition covariates),behavioural,assumptions,TODO: source
+engine:313,too_old_to_retire,75 (default; sheet column overrides),75,Age at which everyone still affiliated leaves,legal_rule,rule_spec,MOZ: policy sheet legend; MEX: TODO: source
+engine:314,max_reliable_age,60,60,Life-cycle wage model not applied above this age ('set it to the early retirement age'),behavioural,assumptions,TODO: source
+engine:315,wage_stats_max_age_grp,65,65,Ages at or above are pooled in the wage statistics,behavioural,assumptions,TODO: source
+engine:316,entrant_wage_data,entrant_wages_MOZ.csv,entrant_wages_MEX.csv,Starting wages of new affiliates by sex x age group x decile,data_pointer,assumptions,step 05
+engine:328,labor_market_mode,2,1,1 = open labour market (hazard models); 2 = closed workforce,design_switch,assumptions,
+engine:329,workforce_data,workforce_assumptions_MOZ.csv,(unused),"Workforce growth, target headcount, replacement ratio by year (mode 2)",data_pointer,assumptions,TODO: source
+engine:332,retirement_rule,3,2,1 = retire when eligible and implicit tax > 0; 2 = retirement model; 3 = table of rates,design_switch,assumptions,
+engine:333,retmodel_min_age,60,60,Rule 2: lower clamp of age in the retirement model,behavioural,assumptions,"estimation range, steps 07-08"
+engine:334,retmodel_max_age,65,65,Rule 2: upper clamp of age in the retirement model,behavioural,assumptions,"estimation range, steps 07-08"
+engine:335,retirement_rates_data,retirement_rates_MOZ.csv,(unused),"Rule 3: retirement rate by year, sex, years from the retirement age",data_pointer,assumptions,INPS rates (script header); TODO: source
+engine:336,retirement_anchor,0,0,1 = fix the number of new retirees at a share of the eligible,design_switch,assumptions,
+engine:337,retirement_share,0.125,0.125,Share of the eligible who retire each year when the anchor is on,behavioural,assumptions,TODO: source
+engine:343,job_cat_mode,1,(not in master; 0),1 = retirement age by job category,design_switch,rule_spec,
+engine:344,job_cat_data,job_category_shares_decile_MOZ.csv,(unused),Job-category shares by sex x pay decile for new affiliates,data_pointer,assumptions,step 10
+engine:347,index_in_start_year,0,0,1 = a pension is also indexed in the year it starts,legal_rule,rule_spec,TODO: source
+engine:348,dc_option_right,0,1,1 = DB-class members take the higher of the DB and DC pension,legal_rule,rule_spec,MEX: transition generation (Ley 73 / Ley 97); TODO: source
+engine:349,dc_return_is_real,1,1,1 = dc_return_gross is a real return,behavioural,assumptions,
+engine:350,dc_year_start,9999,1997,First year of the DC scheme (later entrants are DC members),legal_rule,rule_spec,MEX: 1997 reform; TODO: source
+engine:351,dc_early_minpen_mult,0,0,DC early retirement: annuity must be at least m x the minimum pension (0 = off),legal_rule,rule_spec,LSS art. 154 / 158 (code comment)
+engine:357,index_thresholds,1,1,1 = brackets move with wage growth after the last table year,legal_rule,rule_spec,TODO: source
+engine:358,dc_thr_scale_er,1,1,Starting scale factor of the bracket thresholds,numeric_constant,engine_constant,
+engine:359,dc_thr_scale_ee,1,1,Starting scale factor of the bracket thresholds,numeric_constant,engine_constant,
+engine:360,dc_thr_scale_gov,1,1,Starting scale factor of the bracket thresholds,numeric_constant,engine_constant,
+engine:361,db_thr_scale,1,1,Starting scale factor of the bracket thresholds,numeric_constant,engine_constant,
+engine:364,db_ref_wage_n,5 (default; sheet column ref_wage_n overrides),5,Number of years in the reference wage,legal_rule,rule_spec,TODO: source
+engine:365,db_ref_wage_m,100,100,Type 3: window of the last M years,legal_rule,rule_spec,TODO: source
+engine:366,db_ref_wage_type,4,1,1 = moving average over N years (EWMA); 2 = best N of career; 3 = best N of last M; 4 = exact average of last N,legal_rule,rule_spec,TODO: source
+engine:368,db_ref_wage_max_n,5,5,Type 4: number of annual wages kept,numeric_constant,rule_spec,
+engine:371,db_survivor_mode,2,(not in master; 0),0 = no survivor pensions; 2 = death-linked survivor pensions,design_switch,rule_spec,
+engine:372,db_survivor_data,survivor_parameters_MOZ.csv,(unused),Step 09 estimates: claim rate (0.49) and multi-survivor share (0.48),data_pointer,assumptions,step 09
+engine:374,db_surv_claim_rate_user,.,-,Override of the claim rate,behavioural,assumptions,
+engine:375,db_surv_multi_share_user,.,-,Override of the multi-survivor share,behavioural,assumptions,
+engine:376,db_surv_multi_n,1,-,Records per family with several survivors,behavioural,assumptions,user decision 11 Nov 2026
+engine:377,db_surv_children,2,-,Children in a family with several survivors (per-child rule),behavioural,assumptions,TODO: source
+engine:378,db_surv_spouse_gap,5,-,Age gap between deceased and surviving spouse (years),behavioural,assumptions,TODO: source
+engine:379,db_surv_student_share,0,-,Share of children's pensions that continue to the student age,behavioural,assumptions,TODO: source
+engine:380,retire_no_hope,0,(not in master; 1),1 = members who cannot reach the minimum service leave now,behavioural,assumptions,
+engine:381,drop_zero_pensions,1,(not in master; 0),1 = leaving with no pension and no lump sum creates no pensioner record,reporting,run_config,
+engine:382,gdp_fin_data,gdp_assumptions_MOZ.csv,(not in master),Nominal GDP for the financing report,data_pointer,assumptions,TODO: source
+engine:387,output_charts,1,0,1 = build the charts,run_setting,run_config,
+engine:390,gdp_data,= gdp_fin_data,Defaults/gdp/gdp_MEX.csv,GDP file for the charts,data_pointer,assumptions,MEX: IMF WEO (Defaults/gdp/Source.txt)
+engine:391-392,chart_label_db / chart_label_dc,DB system / DC system,same,System names in the charts,reporting,run_config,
+engine:393,chart_years,(empty),(empty),Years of the age-distribution charts,reporting,run_config,
+engine:394,chart_gdp_real_growth,5,2,Real GDP growth after the last year of the GDP file (percent),behavioural,assumptions,TODO: source
+engine:395,chart_currency,MZN,pesos,Currency name in the charts,reporting,run_config,
+master:272,chart_pay_periods,(from policy sheet: 13),12,Pension payments a year in the charts,legal_rule,rule_spec,TODO: source
+engine:438,population scale,1000,same,Population file is in thousands,numeric_constant,data_manifest,
+engine:443-444,gender codes,"1 = male, 2 = female",same,Coding of sex,numeric_constant,engine_constant,
+engine:583,wage decile of entrants,uniform 1-10,same,New affiliates get a wage decile drawn uniformly,behavioural,assumptions,TODO: source
+"engine:1030, 1065, 1108, 1158, 1202, 1242, 1325, 1369, 1412",days per month,30.4,same,Daily wage units x 30.4 = monthly,numeric_constant,engine_constant,
+engine:1031 etc.,months per year,12,same,Annual wage units / 12 = monthly,numeric_constant,engine_constant,
+engine:1312,pay_periods default,12,same,Payments a year when the column is absent,legal_rule,rule_spec,TODO: source
+engine:1505,surv_pct_child blank,-1,same,Blank = flat rule (surv_pct_multi),numeric_constant,rule_spec,
+engine:1506,surv_family_cap blank,9,same,Blank = no cap (900% of the pension),numeric_constant,rule_spec,
+engine:1507-1511,other survivor blanks,0,same,Blank = rule not applied,numeric_constant,rule_spec,
+"engine:1638-1639, 2331-2332",birth / death month,uniform 1-12,same,Unused in the annual model; still consumes random numbers,numeric_constant,engine_constant,
+engine:1659,density deciles,10,same,Number of quantiles for contribution density,numeric_constant,engine_constant,
+"engine:1929, 2834, 3063",density floor in log,0.001,same,"log(max(density, 0.001))",numeric_constant,engine_constant,
+"engine:1766, 255, 2342",age group width,5,same,Five-year age groups,reporting,engine_constant,
+engine:2336-2339,starting months of a new affiliate,6,same,"los, loa, spell_length, dens of a new affiliate (overwritten in Stage 5: no effect)",behavioural,assumptions,TODO: source
+engine:2496-2527,pension-pull bands and knots,"1, 2, 3, 5, 10, 15 years; 12, 24, 36, 60 months",same,Bands of years to eligibility and service gap (must match step 04 PULL),behavioural,assumptions,TODO: source
+"engine:2654, 2659, 2714-2715, 2704; Mata 111-112",hazard clamps,"0.0001, 0.9999",same,Bounds of monthly hazards and of the employment-rate target,numeric_constant,engine_constant,
+engine:128-129,anchor search range,"-10, 10; 100 iterations; 1e-12",same,Range and tolerance of the log-multiplier search,numeric_constant,engine_constant,
+engine:2758,max_retries,20,same,Redraws for new affiliates with zero months worked,numeric_constant,engine_constant,
+engine:2786,floor of months for a new affiliate,1,same,Backstop after the redraws,numeric_constant,engine_constant,
+engine:2832,affiliation accrues,12 months a year,same,Length of affiliation grows by 12 every year,numeric_constant,engine_constant,
+engine:2874,wage draw,"normal(mean, sd) truncated to [min, max] of the cell",same,Wage of new affiliates and entrants without a wage,behavioural,assumptions,TODO: source
+engine:2928,relative wage growth above max_reliable_age,100,same,No age differential above the reliable age,behavioural,assumptions,TODO: source
+"engine:3361, 3767",minimum spread in annuity factors,0.001,same,"max(discount - growth, 0.001)",numeric_constant,engine_constant,
+engine:3370,annuity payments,12,same,Monthly DC annuity = balance / (12 x annuity factor),legal_rule,rule_spec,TODO: source
+engine:3500-3501,reference wage type 1,(n-1)/n and 1/n weights,same,"Exponentially weighted moving average, not the exact last-N average",legal_rule,rule_spec,TODO: source
+engine:3570,DB formula,"standard_rate + late_bonus x max(yos - min_service, 0)",same,Replacement rate (then capped at accrual_max),legal_rule,rule_spec,TODO: source
+engine:3577,early reduction,"x max(1 - years_early x early_penalty, 0)",same,Linear reduction per year before the normal age,legal_rule,rule_spec,TODO: source
+engine:3578,late retirement,no credit,same,No increase for retiring after the normal age,legal_rule,rule_spec,TODO: source
+engine:3723,index of the DB minimum pension of new retirees,"MPI, or wage growth if minpen_index_wage = 1",same,After the last sheet year,legal_rule,rule_spec,TODO: source
+engine:3724-3729,"index of DB minimum-pension reference wage, maximum pension, covered-wage floor and ceiling",MPI,same,After the last sheet year,legal_rule,rule_spec,TODO: source
+engine:3741-3750,index of every DC threshold,nominal wage growth,same,After the last sheet year,legal_rule,rule_spec,TODO: source
+engine:3803,implicit-tax threshold (rule 1),0,same,Retire when working one more year lowers pension wealth,behavioural,assumptions,TODO: source
+engine:4003,retirement month,12,same,People retire at the end of the year,numeric_constant,engine_constant,
+engine:4016,DB lump-sum formula,los x covered wage x rate_ee x (1 + i)^yos,same,Rate not divided by 100 (suspected bug; latent),legal_rule,rule_spec,TODO: source
+engine:4681,mortality in the first year of a pension,none,same,A pension is not exposed to death in its start year,behavioural,assumptions,TODO: source
+engine:4697,start of a survivor pension after a pensioner's death,year + 1,same,Paid from the following year,legal_rule,rule_spec,TODO: source
+"engine:225, 249, 4557-4558",status and type codes,"status 1, 2, 3, 4, 99; pension_type 1 old-age, 3 survivor; pension_class 1 DB, 2 DC",same,Codes,numeric_constant,engine_constant,
+"engine:4210-4218, 4886-4899",reporting placeholders,"99, 999",same,'Total' codes in the roll-ups,reporting,engine_constant,
+engine:4294,wage decile at retirement,"10 quantiles, unweighted, within the year's retirees",same,Decile used in pensioner reporting,reporting,engine_constant,
+engine:4545,base-year pensioners,age + 1,same,Aged to the first projection year,numeric_constant,engine_constant,
+engine:5129,GDP scale,1e9,same,GDP file is in billions,numeric_constant,data_manifest,
+db_parameters!policy,retage_male / retage_female,60 (2024-25); 65 (2026+),65,Normal retirement age,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,retage_early_male / retage_early_female,60; 65 (= normal age),60,Earliest retirement age,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,too_old_to_retire,75,75,Age at which everyone still working leaves,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,lumpsum_flag,0,0,1 = DB lump sum for members without pension rights,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,lumpsum_interest_rate,0,0,Interest credited on the DB lump sum,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,discount_rate,0.035,0.03,Discount rate of DB pension wealth (implicit tax; fraction),behavioural,assumptions,TODO: source
+db_parameters!policy,contribution_rate_ee,7,0,Employee contribution rate (percent),legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,contribution_rate_er,7,0,Legal employer contribution rate (percent),legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,covered_wage_floor / covered_wage_ceiling / covered_wage_unit_symbol,0 / 999999 / MW,0 / 25 / UMA,"Floor and ceiling of the covered wage, in wage units",legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,pay_periods,13,(absent: 12),Pension payments a year,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,early_service_years,35,(absent),Early retirement at any age with this service,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,contrib_stop_service,35,(absent),No contributions after this service,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,ref_wage_n,1 (2024-25); 2 (2026); 5 (2027+),(absent: 5),Years in the reference wage,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!policy,contrib_rate_er_paid,1.4; 3.8; 3; 3,(absent: legal rate),Employer rate actually paid (percent),behavioural,assumptions,MOZ: workbook legend; TODO: source
+db_parameters!policy,admin_cost_share,2,(absent: 0),"Administration cost, percent of contributions",behavioural,assumptions,TODO: source
+db_parameters!policy,accrual_reform_year / accrual_rate_post,(blank),(absent),Optional accrual reform by service period,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,bracket / ref_wage_upper / ref_wage_unit_symbol,1 bracket (999999 MW),22 brackets (1 to 999999 UMA),Wage groups of the DB formula,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,min_service_req,15,9.61538 (500 weeks),Minimum years of service,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,accrual_rate,0.0285714,0.0832 ... 0.01352,"Annual accrual rate (loaded, not used in the formula)",legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,standard_rate,0.428571 (15/35),0.80 ... 0.13,Replacement rate at the minimum service,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,accrual_max,1,1,Maximum replacement rate,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,early_penalty,0,0.05,Share of the pension lost per year before the normal age,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!accrual,late_bonus,0.0285714 (1/35),0.00563 ... 0.0245,Increment per year of service beyond the minimum,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,minpen_base / minpen_base_unit,0 MW (none),1.1106 SM (2024-2031),"Minimum pension of new retirees, in wage units",legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,minpen_index_wage,0,1,1 = after the last year it grows with wages; 0 = with the minimum-pension index,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,minpen_refwage / minpen_adj1 / minpen_adj2,0,0,Wage variation of the minimum pension: reference wage and band,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,minpen_age / _age_max / _age_step / _age_lvl / _age_pct,0,0,Age variation of the minimum pension,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,minpen_yos / _yos_max / _yos_step / _yos_lvl / _yos_pct,0,0,Service variation of the minimum pension,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,minpen_wage_step / _wage_lvl / _wage_pct,0,0,Wage variation of the minimum pension,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!min_pension,*_unit columns other than minpen_base_unit,MW,MEX,Never read by the engine (one header duplicated),numeric_constant,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!max_pension,pension_max,. (text; no cap),. (text; no cap),Maximum pension,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!max_pension,maxpen_age_threshold / maxpen_age_scale,65 / 0,65 / 0,Age scaling of the maximum pension,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!max_pension,maxpen_yos_threshold / maxpen_yos_scale,30 / 0,30 / 0,Service scaling of the maximum pension,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!indexation,alpha1 / alpha2 / alpha3,1 / 0 / 0,1 / 0 / 0,"Pension indexation: weights on CPI, real wage growth, anchor",legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!indexation,revalor_inflation_coeff / _realwage_coeff / _anchor_coeff,0 / 0 / 0,1 / 1 / 0,Revalorisation of past wages in the reference wage,legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!indexation,mpi_inflation_coeff / _realwage_coeff / _anchor_coeff,1 / 0 / 0,1 / 1 / 1,Minimum-pension index (also moves ceilings and the maximum pension),legal_rule,rule_spec,"MOZ: workbook legend (law of 2021; law of April 2026), no citation; MEX: workbook legend (IMSS / LSS Ley 73, ISSA 2023)"
+db_parameters!wage_units,wage_unit_symbol / wage_unit_value / wage_unit_freq,MW 8758 monthly (2024-2027),"SM, UMA, MEX daily (2023-2031)",Reference units for thresholds,legal_rule,rule_spec,"MOZ: civil-service minimum wage, TODO: source; MEX: TODO: source"
+db_parameters!survivor,surv_pct_single,0.5,(no sheet),Share of the deceased's pension for one survivor,legal_rule,rule_spec,user decision 10 Nov 2026; legal citation TODO: source
+db_parameters!survivor,surv_pct_multi,0.7,(no sheet),Share for a family with several survivors,legal_rule,rule_spec,user decision 10 Nov 2026; legal citation TODO: source
+db_parameters!survivor,surv_pct_child / surv_family_cap,(blank) / 1,(no sheet),Per-child share; family cap,legal_rule,rule_spec,TODO: source
+db_parameters!survivor,surv_spouse_min_age / surv_spouse_temp_years,(blank),(no sheet),Temporary pension for young spouses,legal_rule,rule_spec,TODO: source
+db_parameters!survivor,surv_child_end_age / surv_child_student_age,18 / (blank),(no sheet),End age of children's pensions,legal_rule,rule_spec,TODO: source
+db_parameters!survivor,surv_grant_flag / surv_grant_months,0 / (blank),(no sheet),Lump-sum death grant,legal_rule,rule_spec,TODO: source
+db_parameters!job_categories,job_cat / retage_max / from_year,1: 65; 2: 70; from 2026,(no sheet),Retirement age by job category,legal_rule,rule_spec,"AIM 30 Apr 2026 (user, 12 Nov 2026); legal citation TODO: source"
+db_parameters!career_map,carreira / job_cat,247 careers,(no sheet),"Career to job category (used by step 10, not by the engine)",behavioural,assumptions,"Ministry file, April 2025"
+dc_parameters!policy,retage_male / retage_female,65 (unused),65,DC normal retirement age,legal_rule,rule_spec,TODO: source
+dc_parameters!policy,retage_early_male / retage_early_female,60 (unused),60,DC earliest retirement age,legal_rule,rule_spec,TODO: source
+dc_parameters!policy,min_service_req,(unused),15.8654 (2024) rising to 19.2308 (2031),DC minimum years of contributions (825 to 1000 weeks / 52),legal_rule,rule_spec,TODO: source
+dc_parameters!min_pension,minpen_base,(unused),2622,"DC guaranteed minimum pension, base amount (pesos a month)",legal_rule,rule_spec,TODO: source
+dc_parameters!min_pension,minpen_refwage / minpen_adj1 / minpen_adj2,(unused),3300.53 / 1 / 5,Wage band of the guaranteed pension (1 to 5 reference wages),legal_rule,rule_spec,TODO: source
+dc_parameters!min_pension,minpen_age / _age_max / _age_step / _age_lvl / _age_pct,(unused),60 / 65 / 1 / 38 / 0,Age steps of the guaranteed pension,legal_rule,rule_spec,TODO: source
+dc_parameters!min_pension,minpen_yos / _yos_max / _yos_step / _yos_lvl / _yos_pct,(unused),20 / 25 / 2 / 187 / 0,Service steps of the guaranteed pension,legal_rule,rule_spec,TODO: source
+dc_parameters!min_pension,minpen_wage_step / _wage_lvl / _wage_pct,(unused),1 / 0 / 0.3,Wage steps of the guaranteed pension,legal_rule,rule_spec,TODO: source
+dc_parameters!max_pension,pension_max and scaling,(unused),. (no cap); 65 / 0; 30 / 0,DC maximum pension,legal_rule,rule_spec,TODO: source
+dc_parameters!contributions,employee_rate,0,1.125,Flat employee rate (percent),legal_rule,rule_spec,TODO: source
+dc_parameters!contributions,employer_rate,0,2,"Flat employer rate (percent), added to the bracket rate",legal_rule,rule_spec,TODO: source
+dc_parameters!contributions,selfemployed_rate,0,6.275,"Self-employed rate (loaded, not used)",legal_rule,rule_spec,TODO: source
+dc_parameters!contributions,government_rate,0,0.225,Government rate (percent),legal_rule,rule_spec,TODO: source
+dc_parameters!contributions,covered_wage_floor / covered_wage_ceiling / wage_unit_symbol,0 / 25 / UMA,0 / 25 / UMA,Floor and ceiling of the DC covered wage,legal_rule,rule_spec,TODO: source
+dc_parameters!employer,bracket / wage_upper / wage_unit_symbol / employer_rate,all 0,8 brackets x 2023-2031: 3.15 ... 11.875,Employer rate by wage bracket and year (percent),legal_rule,rule_spec,TODO: source
+dc_parameters!employee,bracket / wage_upper / employee_rate,0,"1 bracket, 0",Employee rate by bracket,legal_rule,rule_spec,TODO: source
+dc_parameters!self_employed,bracket / wage_upper / selfemp_rate,0,"1 bracket, 0",Self-employed rate by bracket (not used),legal_rule,rule_spec,TODO: source
+dc_parameters!government_subsidy,bracket / wage_upper / subsidy_lcu / frequency,all 0,8 brackets (2023): 10.75 ... 0 a day,Government flat subsidy by wage bracket,legal_rule,rule_spec,TODO: source
+dc_parameters!wage_units,wage_unit_symbol / value / freq / observed,(Mexican units),"SM, UMA, MEX 2023-2031",Reference units,legal_rule,rule_spec,TODO: source
+dc_parameters!performance,dc_return_gross,(unused),0.05,Gross return of the accounts (fraction; real),behavioural,assumptions,TODO: source
+dc_parameters!performance,dc_fees_mer,(unused),0.005,Management fee on assets (fraction),behavioural,assumptions,TODO: source
+dc_parameters!performance,dc_fees_flat / fees_frequency,(unused),0 monthly,"Flat fee (loaded, not used)",behavioural,assumptions,TODO: source
+dc_parameters!performance,dc_annuity_rate,(unused),0.035,Real discount rate of the annuity factor,behavioural,assumptions,TODO: source
+dc_parameters!performance,dc_annuity_indexed,1,1,1 = DC pensions are indexed in payment,legal_rule,rule_spec,TODO: source

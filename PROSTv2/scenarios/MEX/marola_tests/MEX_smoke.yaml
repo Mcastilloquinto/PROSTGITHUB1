@@ -1,0 +1,108 @@
+# Smoke test of every option folded in on 23-24 Nov 2026 (3 years)
+charts:
+  currency_label: pesos
+  scheme_labels:
+    imss_db: DB system
+    imss_dc: DC system
+country: MEX
+data:
+  affiliates: synthetic_affiliates_MEX_0p1pct_sample_annualized.dta
+  affiliation_rates: Defaults/affiliation/affiliation_MEX_10_SYNTHETIC_DATA_10pct.csv
+  input_folder: ../Mexico/Inputs
+  life_expectancy: Defaults/life-expectancy/life_expectancy_MEX.csv
+  mortality: Defaults/mortality/mortality_MEX.csv
+  pensioners: synthetic_pensioners_MEX_0p1pct_sample.dta
+  population: Defaults/population/population_MEX.csv
+  working_age:
+    max: 64
+    min: 15
+  cap_base_reference_wage: true
+description: 1% synthetic sample, 2025-2104; reproduces the Mexico reference run.
+finance:
+  imss_db:
+    source: 'TODO: source of the discount rate'
+    valuation_discount_rate: 0.03
+  imss_dc:
+    annuity_discount_rate: 0.035
+    asset_fee: 0.005
+    gross_return: 0.05
+    return_is_real: true
+    source: 'TODO: source of the assumed return, the fee and the annuity discount rate'
+labour_market:
+  assumptions_file: labor_market_assumptions.csv
+  job_entry_model: Defaults/transitions/job_entry_model_MEX_10_LIFETIME_DECILE.ster
+  job_exit_model: Defaults/transitions/job_exit_model_MEX_10_LIFETIME_DECILE.ster
+  mode: open
+  pension_pull: false
+  source: 'Pre-processing step 04; targets: TODO'
+  target_ramp:
+    from: base_year
+    years: 5
+  targets_by_group: labor_market_targets_by_group_MEX.csv
+macro:
+  gdp_shares: false
+  macro_file: macro_assumptions_MEX.csv
+name: MEX_smoke
+retirement:
+  anchor:
+    enabled: false
+    share_of_eligible: 0.125
+  behaviour: model
+  leave_if_no_hope_of_pension: true
+  model: Defaults/transitions/retirement_model_MEX_ANNUAL_DATA_VERY_LOW_AGE_ONLY.ster
+  model_age_range:
+    min: 60
+  source: Pre-processing steps 07-08
+  claim_when_not_contributing: true
+  never_claim_share: 0.1
+  never_claim_share_base: 0.05
+rules: scenarios/MEX/marola_tests/rules_MEX_guarantee.yaml
+run:
+  base_wage_factor: 1
+  base_year: 2024
+  horizon: 3
+  outputs:
+    charts: false
+    folder: ../Mexico/Outputs
+    histograms: false
+    keep_zero_pensions: true
+    person_year_file: false
+  sample_percent: 1
+  seed: 2
+  mortality_at_start_of_year: true
+  wage_average_over_months: true
+scenario_version: '1.0'
+survivor_behaviour:
+  children_per_family: 2
+  claim_rate: 0.6702
+  multi_survivor_share: 0.7
+  older_deaths:
+    from_age: 50
+    multi_survivor_share: 0
+    orphan_only_share: 0
+    parents_only_rate: 0.0271
+  orphan_only_share: 0
+  parent_age_gap: 25
+  parents_only_rate: 0.1995
+  parents_per_family: 1
+  pensioner_deaths:
+    claim_rate: 0.43
+    multi_survivor_share: 0
+    orphan_only_share: 0
+    parents_only_rate: 0
+  records_per_family: 3
+  source: 'IMSS valuation of the Invalidity and Life Insurance 2022, table V.8; client''s aggregated data (base-year stocks) for pensioner deaths; TODO: source for the assumed values'
+  spouse_age_gap: 5
+  student_share: 0.33
+wages:
+  entrant_wages_file: Defaults/lifecycle wages/entrant_wages_MEX.csv
+  growth_method: lifetime_decile_steps
+  lifecycle_model: Defaults/lifecycle wages/lifecycle_wages_MEX_cage.ster
+  max_reliable_age: 60
+  pool_ages_from: 65
+  source: Pre-processing step 05
+  step_table: Defaults/lifecycle wages/wage_steps_MEX_cross.csv
+  rerank_entrants: true
+  female_wage_path:
+  - year: 2050
+    value: 1.1

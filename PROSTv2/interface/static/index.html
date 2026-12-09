@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROSTv2 runs</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">PROSTv2 <span>pension projection runs</span></div>
+  <nav id="tabs">
+    <button data-tab="scenario" class="active">1 · Scenario</button>
+    <button data-tab="rules">2 · Policy rules</button>
+    <button data-tab="run">3 · Check and run</button>
+    <button data-tab="results">4 · Runs and results</button>
+    <button data-tab="settings" class="right">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-scenario" class="tab active">
+    <div class="card intro">
+      <label>Start from
+        <select id="base"></select>
+      </label>
+      <div class="row">
+        <label>Name of the new scenario <small>(letters, digits and _; it prefixes the output files)</small>
+          <input id="name" type="text" spellcheck="false">
+        </label>
+        <label>Description
+          <input id="description" type="text">
+        </label>
+      </div>
+      <p class="hint" id="base-note"></p>
+    </div>
+    <div id="scenario-editor"></div>
+  </section>
+
+  <section id="tab-rules" class="tab">
+    <div class="card intro">
+      <p>The policy rules of <b id="rules-path"></b>. Changed values are saved in a <b>copy</b> of the rules next to the new
+      scenario; the original file is never changed. A value marked <span class="pill">by year</span> can change over time:
+      one row per year from which the value applies.</p>
+      <p class="hint">Rules are the law as modelled. Change them for policy scenarios (a reform), and say in the description what the reform is.</p>
+    </div>
+    <div id="rules-editor"></div>
+  </section>
+
+  <section id="tab-run" class="tab">
+    <div class="card">
+      <h2>Changes from <span id="run-base"></span></h2>
+      <div id="changes"></div>
+    </div>
+    <div class="card">
+      <div class="row buttons">
+        <button id="btn-check">Check</button>
+        <button id="btn-save">Save scenario</button>
+        <label class="inline">Run tag <input id="tag" type="text" placeholder="automatic" spellcheck="false"></label>
+        <button id="btn-run" class="primary">Save and run</button>
+      </div>
+      <pre id="check-out" class="out"></pre>
+    </div>
+  </section>
+
+  <section id="tab-results" class="tab">
+    <div class="card">
+      <h2>Runs started here</h2>
+      <table id="runs" class="grid"></table>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <h2>Settings of this computer</h2>
+      <label>Stata program <input id="stata" type="text" spellcheck="false"></label>
+      <div class="row buttons"><button id="btn-settings">Save</button></div>
+      <pre id="settings-out" class="out"></pre>
+      <p class="hint">Runs use a frozen copy of the engine (tests/run_staged.ps1), so the code can be edited while a run is going.
+      A run takes about 10 minutes at the test sample sizes and longer for full samples.</p>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

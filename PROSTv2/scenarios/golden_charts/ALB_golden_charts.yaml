@@ -1,0 +1,82 @@
+# tests/golden/ALB_golden.yaml with the charts switched on; written by tools/one_off/make_golden_chart_scenarios.py
+scenario_version: '1.0'
+name: ALB_golden_charts
+country: ALB
+rules: tests/golden/rules_ALB_golden.yaml
+description: 1% synthetic sample, 2023-2100; first Albanian run.
+run:
+  base_year: 2022
+  horizon: 78
+  seed: 2022
+  sample_percent: 1
+  base_wage_factor: 1
+  outputs:
+    folder: build/runs
+    person_year_file: false
+    charts: true
+    histograms: false
+    keep_zero_pensions: false
+data:
+  input_folder: tests/golden/inputs/ALB
+  affiliates: synthetic_affiliates_ALB_1pct_annualized.dta
+  pensioners: synthetic_pensioners_ALB_1pct.dta
+  population: Defaults/population/population_ALB.csv
+  mortality: Defaults/mortality/mortality_ALB.csv
+  life_expectancy: Defaults/life-expectancy/life_expectancy_ALB.csv
+  affiliation_rates: Defaults/affiliation/affiliation_ALB.csv
+  working_age:
+    min: 15
+    max: 64
+macro:
+  macro_file: macro_assumptions_ALB.csv
+  gdp_shares: true
+labour_market:
+  mode: open
+  assumptions_file: labor_market_assumptions_ALB.csv
+  job_entry_model: Defaults/transitions/job_entry_model_ALB_LIFETIME_DECILE.ster
+  job_exit_model: Defaults/transitions/job_exit_model_ALB_LIFETIME_DECILE.ster
+  pension_pull: false
+  source: 'Albania\Code\00006 (pensioner contribution histories); target: base-year share, held'
+retirement:
+  behaviour: rate_table
+  rate_table: Defaults/retirement/retirement_rates_ALB.csv
+  anchor:
+    enabled: false
+    share_of_eligible: 0.125
+  leave_if_no_hope_of_pension: true
+  max_eligibility_age: 75
+  source: Albania\Code\00008 (old-age awards 2016-2022)
+wages:
+  growth_method: lifetime_decile_steps
+  step_table: Defaults/lifecycle wages/wage_steps_ALB.csv
+  lifecycle_model: Defaults/lifecycle wages/lifecycle_wages_ALB_cage.ster
+  max_reliable_age: 60
+  pool_ages_from: 65
+  entrant_wages_file: Defaults/lifecycle wages/entrant_wages_ALB.csv
+  source: Albania\Code\00007 (June 2022 wages)
+disability_behaviour:
+  incidence_file: Defaults/disability/disability_incidence_ALB.csv
+  mortality_multiplier: 1
+  source: Albania\Code\00011 (SII disability file, base-year affiliates)
+survivor_behaviour:
+  estimates_file: Defaults/survivors/survivor_parameters_ALB.csv
+  claim_rate: null
+  multi_survivor_share: null
+  records_per_family: 3
+  children_per_family: 2
+  spouse_age_gap: 4
+  student_share: 0
+  orphan_only_share: 0.3077
+  source: 'Albania\Code\00008; family structure: TODO'
+job_categories:
+  enabled: false
+  source: Contributor categories are stage 4 (A5)
+finance:
+  sii_db:
+    admin_cost_share: 0
+    valuation_discount_rate: 0.035
+    source: 'TODO: source of the administration cost and discount rate'
+charts:
+  currency_label: ALL
+  scheme_labels:
+    sii_db: SII pension scheme

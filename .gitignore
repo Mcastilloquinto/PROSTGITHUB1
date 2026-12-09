@@ -1,0 +1,56 @@
+# PROST2_Project repository (set up 24 Nov 2026): CODE ONLY, no input data and no results.
+# The repository is rooted at the World Bank folder so that the relative paths between the engine
+# (PROSTv2) and the country folders keep working. Everything is ignored except the folders allowed below.
+
+/*
+!/.gitignore
+!/README.md
+
+# --- the engine, its rules, scenarios, tools, tests, docs and the run interface
+!/PROSTv2/
+
+# --- pre-processing code of each country (data and outputs of these folders stay out)
+!/Mexico/
+/Mexico/*
+!/Mexico/Code/
+
+!/Albania/
+/Albania/*
+!/Albania/Code/
+
+!/Mozambique/
+/Mozambique/*
+!/Mozambique/Code/
+/Mozambique/Code/Prost1/
+!/Mozambique/Docs/
+/Mozambique/Docs/*
+!/Mozambique/Docs/*.md
+
+# --- never: data, results, documents, temporary and machine files (in any allowed folder)
+*.dta
+*.csv
+*.xlsx
+*.xls
+*.ster
+*.zip
+*.log
+*.smcl
+*.gph
+*.png
+*.pdf
+*.docx
+*.stswp
+~*
+__pycache__/
+.claude/
+desktop.ini
+# ...except the documentation tables of the engine (variable dictionary, parameter inventory)
+!/PROSTv2/docs/*.csv
+
+# --- PROSTv2: rebuilt by the tools, local, or data
+/PROSTv2/build/
+/PROSTv2/_snapshots/
+/PROSTv2/inputs/
+/PROSTv2/tests/golden/*/
+/PROSTv2/scenarios/*/user/
+/PROSTv2/interface/settings.json

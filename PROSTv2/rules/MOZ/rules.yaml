@@ -1,0 +1,135 @@
+# Mozambique - civil servants' pension scheme (INPS civil scheme)
+# EXAMPLE SPEC for the Phase 1 checkpoint. Values are those of db_parameters_MOZ.xlsx and
+# of the engine header as frozen on 16 Nov 2026 (docs/parameter_inventory.csv).
+# Conventions: rates are fractions; ages and service in years; money per month.
+# There is no DC plan in Mozambique, so there is no DC scheme in this file.
+
+spec_version: "1.0"
+country: MOZ
+name: Mozambique civil service pension scheme
+currency: MZN
+
+sources:
+  law_2021:
+    citation: "Civil service pension law in force in 2021 (retirement at 60). TODO: law number and articles"
+  law_2026:
+    citation: "Pension law of April 2026 (retirement at 65; 70 for strategic careers). TODO: law number and articles"
+    note: "Reported by AIM, 30 April 2026"
+  workbook_legend:
+    citation: "Legend sheet of db_parameters_MOZ.xlsx (12 Nov 2026)"
+  user_decision:
+    citation: "Modelling decisions of the user, 10-12 Nov 2026 (recorded in the project notes)"
+
+reference_amounts:
+  MW:
+    label: Civil-service minimum wage
+    period: monthly
+    values:
+      - {from: 2024, value: 8758}
+    after_last_step: fixed
+    source: "TODO: source of the 8,758 MZN minimum wage"
+    # Not used by any threshold today (there is no floor, ceiling or minimum pension).
+
+schemes:
+  - id: civil_db
+    label: DB system
+    type: earnings_related_db
+    source: workbook_legend
+
+    payment:
+      periods_per_year: 13
+      source: "TODO: legal basis of the 13th payment"
+
+    contribution_base:
+      floor: null            # no minimum covered wage
+      ceiling: null          # no ceiling (workbook: 999,999 minimum wages)
+      source: workbook_legend
+
+    contributions:
+      employee: {rate: 0.07}
+      employer: {rate: 0.07}           # legal rate; the rate actually paid is in the scenario
+      stop_after_service: 35           # no contributions after 35 years of service
+      source: "TODO: article setting the 7% + 7% rates and the 35-year stop"
+
+    eligibility:
+      # 65 from the base year (user, 16 Nov 2026). The law of 2021 gave 60 until 2025 and the law of
+      # April 2026 gives 65 from 2026; with 60 in 2025 the model retired about 20,400 people in the
+      # first year (2,000-3,900 a year historically), because some 21,200 staff aged 60+ are still
+      # working. The age of 65 is therefore applied from 2024.
+      normal_age:
+        - {from: 2024, value: 65, source: law_2026}
+      early_age:                       # same as the normal age: no early retirement on age
+        - {from: 2024, value: 65}
+      min_service: 15
+      early_with_service: 35           # pension at any age with 35 years of service
+      mandatory_age: 75                # everyone still working at 75 leaves
+      categories:
+        - id: 1
+          label: Other careers
+          normal_age:
+            - {from: 2025, value: 65}
+          source: law_2026
+        - id: 2
+          label: "Strategic careers (diplomats, university lecturers, doctors, researchers)"
+          normal_age:
+            - {from: 2025, value: 70}    # the age-70 rule starts in 2025 (user, 16 Nov 2026; AIM news, 30 Apr 2026)
+          early_before_normal_only_with_service: true
+          source: law_2026
+      source: law_2026
+
+    reference_wage:
+      method: final_average            # exact average of the last N annual wages
+      years:
+        - {from: 2024, value: 1}       # last wage
+        - {from: 2026, value: 2}
+        - {from: 2027, value: 5}
+      max_years_kept: 5
+      valorization: {prices: 0, real_wages: 0, anchor: 0}   # past wages are not revalued
+      source: law_2026
+
+    accrual:
+      form: base_plus_increment
+      schedule:
+        - from: 2024
+          bands:
+            - up_to: null
+              base_rate: 0.4285714285714285          # 15/35 at the 15-year minimum (value stored in the workbook)
+              increment_per_year: 0.02857142857142857 # 1/35 per further year
+              max_rate: 1                             # 100% at 35 years
+      bands_after_last_step: wages
+      source: "TODO: article with the 1/35 formula"
+
+    adjustments:
+      early: {method: linear, reduction_per_year: 0}
+      late: {method: none}
+      source: workbook_legend
+
+    indexation:
+      in_payment: {prices: 1, real_wages: 0, anchor: 0}
+      first_indexation: year_after_award
+      minimum_pension_index: {prices: 1, real_wages: 0, anchor: 0}
+      source: "TODO: indexation rule in the law (the model assumes CPI)"
+
+    lump_sum:
+      enabled: false
+      source: workbook_legend
+
+    survivors:
+      enabled: true
+      on_death_of: [pensioner, active_member]
+      active_member_condition: scheme_min_service   # the deceased needed the old-age minimum service
+      base: {for_pensioner: pension_in_payment, for_active_member: accrued_pension}
+      family_share: 0.7                  # a spouse with children: 70% in total (flat rule)
+      family_cap: 1
+      classes:
+        - class: spouse
+          share: 0.5                     # a spouse alone
+        - class: child
+          end_age: 18
+      death_grant: {months: 0}
+      starts:
+        after_pensioner_death: year_after_death
+        after_active_member_death: year_of_death
+      source: user_decision
+
+    disability: {enabled: false}
